@@ -21,8 +21,6 @@ class CompressionGunPlugin : public flutter::Plugin, public CompressionGunPlugin
   // Disallow copy and assign.
   CompressionGunPlugin(const CompressionGunPlugin&) = delete;
   CompressionGunPlugin& operator=(const CompressionGunPlugin&) = delete;
-
-  ErrorOr<std::string> GetPlatformVersion() override;
 };
 
 }  // namespace compression_gun

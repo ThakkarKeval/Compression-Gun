@@ -1,23 +1,12 @@
 package com.cavernlabs.compression.gun.compression_gun
 
 import kotlin.test.Test
-import kotlin.test.assertEquals
-
-/*
- * This demonstrates a simple unit test of the Kotlin portion of this plugin's implementation.
- *
- * Once you have built the plugin's example app, you can run these tests from the command
- * line by running `./gradlew testDebugUnitTest` in the `example/android/` directory, or
- * you can run them directly from IDEs that support JUnit such as Android Studio.
- */
+import kotlin.test.assertNotNull
 
 internal class CompressionGunPluginTest {
     @Test
-    fun getPlatformVersion_returnsExpectedValue() {
+    fun pluginCanBeInstantiated() {
         val plugin = CompressionGunPlugin()
-
-        val result = plugin.getPlatformVersion()
-
-        assertEquals("Android " + android.os.Build.VERSION.RELEASE, result)
+        assertNotNull(plugin)
     }
 }

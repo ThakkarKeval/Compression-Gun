@@ -10,10 +10,6 @@ class PigeonCompressionGun extends CompressionGunPlatform {
   PigeonCompressionGun({@visibleForTesting CompressionGunPluginApi? api})
     : _hostApi = api ?? CompressionGunPluginApi();
 
+  // ignore: unused_field
   final CompressionGunPluginApi _hostApi;
-
-  @override
-  Future<String?> getPlatformVersion() async {
-    return _hostApi.getPlatformVersion();
-  }
 }

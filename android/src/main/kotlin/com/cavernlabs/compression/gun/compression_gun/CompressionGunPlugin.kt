@@ -10,8 +10,6 @@ class CompressionGunPlugin :
         CompressionGunPluginApi.setUp(flutterPluginBinding.binaryMessenger, this)
     }
 
-    override fun getPlatformVersion(): String = "Android ${android.os.Build.VERSION.RELEASE}"
-
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         CompressionGunPluginApi.setUp(binding.binaryMessenger, null)
     }

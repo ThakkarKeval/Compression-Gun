@@ -18,15 +18,9 @@
 namespace compression_gun {
 namespace test {
 
-TEST(CompressionGunPlugin, GetPlatformVersion) {
+TEST(CompressionGunPlugin, PluginCanBeInstantiated) {
   CompressionGunPlugin plugin;
-  ErrorOr<std::string> result = plugin.GetPlatformVersion();
-
-  EXPECT_FALSE(result.has_error());
-  // Since the exact string varies by host, just ensure that it's a string
-  // with the expected format.
-  std::string result_string = result.value();
-  EXPECT_TRUE(result_string.rfind("Windows ", 0) == 0);
+  EXPECT_TRUE(true);
 }
 
 }  // namespace test

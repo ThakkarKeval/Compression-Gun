@@ -14,11 +14,9 @@ import UIKit
 
 struct RunnerTests {
 
-  @Test func getPlatformVersionSucceeds() throws {
+  @Test func pluginCanBeInstantiated() throws {
     let plugin = CompressionGunPlugin()
-
-    let result = try plugin.getPlatformVersion()
-    #expect(result == "iOS " + UIDevice.current.systemVersion)
+    #expect(plugin != nil)
   }
 
 }

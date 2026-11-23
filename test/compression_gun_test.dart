@@ -6,10 +6,7 @@ import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 class MockCompressionGunPlatform
     with MockPlatformInterfaceMixin
-    implements CompressionGunPlatform {
-  @override
-  Future<String?> getPlatformVersion() => Future.value('42');
-}
+    implements CompressionGunPlatform {}
 
 void main() {
   final initialPlatform = CompressionGunPlatform.instance;
@@ -18,11 +15,8 @@ void main() {
     expect(initialPlatform, isInstanceOf<PigeonCompressionGun>());
   });
 
-  test('getPlatformVersion', () async {
-    CompressionGun compressionGunPlugin = CompressionGun();
-    MockCompressionGunPlatform fakePlatform = MockCompressionGunPlatform();
-    CompressionGunPlatform.instance = fakePlatform;
-
-    expect(await compressionGunPlugin.getPlatformVersion(), '42');
+  test('can instantiate CompressionGun', () {
+    final compressionGun = CompressionGun();
+    expect(compressionGun, isNotNull);
   });
 }

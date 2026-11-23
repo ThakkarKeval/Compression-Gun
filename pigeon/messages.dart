@@ -29,7 +29,4 @@ import 'package:pigeon/pigeon.dart';
   ),
 )
 @HostApi()
-abstract class CompressionGunPluginApi {
-  /// Returns the system version of the host platform.
-  String getPlatformVersion();
-}
+abstract class CompressionGunPluginApi {}

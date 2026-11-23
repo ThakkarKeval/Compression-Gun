@@ -6,8 +6,4 @@ public class CompressionGunPlugin: NSObject, FlutterPlugin, CompressionGunPlugin
     let instance = CompressionGunPlugin()
     CompressionGunPluginApiSetup.setUp(binaryMessenger: registrar.messenger(), api: instance)
   }
-
-  public func getPlatformVersion() throws -> String {
-    return "iOS " + UIDevice.current.systemVersion
-  }
 }
