@@ -8,9 +8,111 @@
 
 G_BEGIN_DECLS
 
+/**
+ * CompressionGunCompressionConfig:
+ *
+ */
+
+G_DECLARE_FINAL_TYPE(CompressionGunCompressionConfig, compression_gun_compression_config, COMPRESSION_GUN, COMPRESSION_CONFIG, GObject)
+
+/**
+ * compression_gun_compression_config_new:
+ * path: field in this object.
+ * quality: field in this object.
+ * max_width: field in this object.
+ * max_height: field in this object.
+ *
+ * Creates a new #CompressionConfig object.
+ *
+ * Returns: a new #CompressionGunCompressionConfig
+ */
+CompressionGunCompressionConfig* compression_gun_compression_config_new(const gchar* path, int64_t quality, int64_t* max_width, int64_t* max_height);
+
+/**
+ * compression_gun_compression_config_get_path
+ * @object: a #CompressionGunCompressionConfig.
+ *
+ * Gets the value of the path field of @object.
+ *
+ * Returns: the field value.
+ */
+const gchar* compression_gun_compression_config_get_path(CompressionGunCompressionConfig* object);
+
+/**
+ * compression_gun_compression_config_get_quality
+ * @object: a #CompressionGunCompressionConfig.
+ *
+ * Gets the value of the quality field of @object.
+ *
+ * Returns: the field value.
+ */
+int64_t compression_gun_compression_config_get_quality(CompressionGunCompressionConfig* object);
+
+/**
+ * compression_gun_compression_config_get_max_width
+ * @object: a #CompressionGunCompressionConfig.
+ *
+ * Gets the value of the maxWidth field of @object.
+ *
+ * Returns: the field value.
+ */
+int64_t* compression_gun_compression_config_get_max_width(CompressionGunCompressionConfig* object);
+
+/**
+ * compression_gun_compression_config_get_max_height
+ * @object: a #CompressionGunCompressionConfig.
+ *
+ * Gets the value of the maxHeight field of @object.
+ *
+ * Returns: the field value.
+ */
+int64_t* compression_gun_compression_config_get_max_height(CompressionGunCompressionConfig* object);
+
+/**
+ * compression_gun_compression_config_equals:
+ * @a: a #CompressionGunCompressionConfig.
+ * @b: another #CompressionGunCompressionConfig.
+ *
+ * Checks if two #CompressionGunCompressionConfig objects are equal.
+ *
+ * Returns: TRUE if @a and @b are equal.
+ */
+gboolean compression_gun_compression_config_equals(CompressionGunCompressionConfig* a, CompressionGunCompressionConfig* b);
+
+/**
+ * compression_gun_compression_config_hash:
+ * @object: a #CompressionGunCompressionConfig.
+ *
+ * Calculates a hash code for a #CompressionGunCompressionConfig object.
+ *
+ * Returns: the hash code.
+ */
+guint compression_gun_compression_config_hash(CompressionGunCompressionConfig* object);
+
+/**
+ * compression_gun_compression_config_to_string:
+ * @object: a #CompressionGunCompressionConfig.
+ *
+ * Returns a string representation of a #CompressionGunCompressionConfig object.
+ *
+ * Returns: (transfer full): a new string, free with g_free().
+ */
+gchar* compression_gun_compression_config_to_string(CompressionGunCompressionConfig* object);
+
 G_DECLARE_FINAL_TYPE(CompressionGunMessageCodec, compression_gun_message_codec, COMPRESSION_GUN, MESSAGE_CODEC, FlStandardMessageCodec)
 
+/**
+ * Custom type ID constants:
+ *
+ * Constants used to identify custom types in the codec.
+ * They are used in the codec to encode and decode custom types.
+ * They may be used in custom object creation functions to identify the type.
+ */
+extern const int compression_gun_compression_config_type_id;
+
 G_DECLARE_FINAL_TYPE(CompressionGunCompressionGunPluginApi, compression_gun_compression_gun_plugin_api, COMPRESSION_GUN, COMPRESSION_GUN_PLUGIN_API, GObject)
+
+G_DECLARE_FINAL_TYPE(CompressionGunCompressionGunPluginApiResponseHandle, compression_gun_compression_gun_plugin_api_response_handle, COMPRESSION_GUN, COMPRESSION_GUN_PLUGIN_API_RESPONSE_HANDLE, GObject)
 
 /**
  * CompressionGunCompressionGunPluginApiVTable:
@@ -18,6 +120,7 @@ G_DECLARE_FINAL_TYPE(CompressionGunCompressionGunPluginApi, compression_gun_comp
  * Table of functions exposed by CompressionGunPluginApi to be implemented by the API provider.
  */
 typedef struct {
+  void (*compress_image)(CompressionGunCompressionConfig* config, CompressionGunCompressionGunPluginApiResponseHandle* response_handle, gpointer user_data);
 } CompressionGunCompressionGunPluginApiVTable;
 
 /**
@@ -42,6 +145,26 @@ void compression_gun_compression_gun_plugin_api_set_method_handlers(FlBinaryMess
  * Clears the method handlers in the CompressionGunPluginApi API.
  */
 void compression_gun_compression_gun_plugin_api_clear_method_handlers(FlBinaryMessenger* messenger, const gchar* suffix);
+
+/**
+ * compression_gun_compression_gun_plugin_api_respond_compress_image:
+ * @response_handle: a #CompressionGunCompressionGunPluginApiResponseHandle.
+ * @return_value: location to write the value returned by this method.
+ *
+ * Responds to CompressionGunPluginApi.compressImage. 
+ */
+void compression_gun_compression_gun_plugin_api_respond_compress_image(CompressionGunCompressionGunPluginApiResponseHandle* response_handle, const gchar* return_value);
+
+/**
+ * compression_gun_compression_gun_plugin_api_respond_error_compress_image:
+ * @response_handle: a #CompressionGunCompressionGunPluginApiResponseHandle.
+ * @code: error code.
+ * @message: error message.
+ * @details: (allow-none): error details or %NULL.
+ *
+ * Responds with an error to CompressionGunPluginApi.compressImage. 
+ */
+void compression_gun_compression_gun_plugin_api_respond_error_compress_image(CompressionGunCompressionGunPluginApiResponseHandle* response_handle, const gchar* code, const gchar* message, FlValue* details);
 
 G_END_DECLS
 

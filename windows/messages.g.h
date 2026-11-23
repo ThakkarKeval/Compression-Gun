@@ -58,6 +58,53 @@ template<class T> class ErrorOr {
 
 
 
+// Generated class from Pigeon that represents data sent in messages.
+class CompressionConfig {
+ public:
+  // Constructs an object setting all non-nullable fields.
+  explicit CompressionConfig(
+    const std::string& path,
+    int64_t quality);
+
+  // Constructs an object setting all fields.
+  explicit CompressionConfig(
+    const std::string& path,
+    int64_t quality,
+    const int64_t* max_width,
+    const int64_t* max_height);
+
+  const std::string& path() const;
+  void set_path(std::string_view value_arg);
+
+  int64_t quality() const;
+  void set_quality(int64_t value_arg);
+
+  const int64_t* max_width() const;
+  void set_max_width(const int64_t* value_arg);
+  void set_max_width(int64_t value_arg);
+
+  const int64_t* max_height() const;
+  void set_max_height(const int64_t* value_arg);
+  void set_max_height(int64_t value_arg);
+
+  bool operator==(const CompressionConfig& other) const;
+  bool operator!=(const CompressionConfig& other) const;
+  /// Returns a hash code value for the object. This method is supported for the benefit of hash tables.
+  size_t Hash() const;
+  /// Stream output operator for formatted string representation.
+  friend std::ostream& operator<<(std::ostream& os, const CompressionConfig& obj);
+ private:
+  static CompressionConfig FromEncodableList(const ::flutter::EncodableList& list);
+  ::flutter::EncodableList ToEncodableList() const;
+  friend class CompressionGunPluginApi;
+  friend class PigeonInternalCodecSerializer;
+  std::string path_;
+  int64_t quality_;
+  std::optional<int64_t> max_width_;
+  std::optional<int64_t> max_height_;
+};
+
+
 class PigeonInternalCodecSerializer : public ::flutter::StandardCodecSerializer {
  public:
   PigeonInternalCodecSerializer();
@@ -81,6 +128,9 @@ class CompressionGunPluginApi {
   CompressionGunPluginApi(const CompressionGunPluginApi&) = delete;
   CompressionGunPluginApi& operator=(const CompressionGunPluginApi&) = delete;
   virtual ~CompressionGunPluginApi() {}
+  virtual void CompressImage(
+    const CompressionConfig& config,
+    std::function<void(ErrorOr<std::optional<std::string>> reply)> result) = 0;
 
   // The codec used by CompressionGunPluginApi.
   static const ::flutter::StandardMessageCodec& GetCodec();

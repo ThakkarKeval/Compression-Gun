@@ -1,6 +1,7 @@
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 import 'compression_gun_pigeon.dart';
+import 'src/messages.g.dart';
 
 abstract class CompressionGunPlatform extends PlatformInterface {
   /// Constructs a CompressionGunPlatform.
@@ -21,5 +22,9 @@ abstract class CompressionGunPlatform extends PlatformInterface {
   static set instance(CompressionGunPlatform instance) {
     PlatformInterface.verifyToken(instance, _token);
     _instance = instance;
+  }
+
+  Future<String?> compressImage(CompressionConfig config) {
+    throw UnimplementedError('compressImage() has not been implemented yet');
   }
 }

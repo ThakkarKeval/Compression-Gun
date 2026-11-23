@@ -19,14 +19,32 @@ import 'package:pigeon/pigeon.dart';
     cppOptions: CppOptions(namespace: 'compression_gun'),
     gobjectHeaderOut: 'linux/messages.g.h',
     gobjectSourceOut: 'linux/messages.g.cc',
-    kotlinOut:
-        'android/src/main/kotlin/com/cavernlabs/compression/gun/compression_gun/Messages.g.kt',
-    kotlinOptions: KotlinOptions(package: 'com.cavernlabs.compression.gun.compression_gun'),
+    kotlinOut: 'android/src/main/kotlin/com/cavernlabs/compression/gun/compression_gun/Messages.g.kt',
+    kotlinOptions: KotlinOptions(
+      package: 'com.cavernlabs.compression.gun.compression_gun',
+    ),
     swiftOut: [
       'ios/compression_gun/Sources/compression_gun/Messages.g.swift',
       'macos/compression_gun/Sources/compression_gun/Messages.g.swift',
     ],
   ),
 )
+class CompressionConfig {
+  String path;
+  int quality;
+  int? maxWidth;
+  int? maxHeight;
+
+  CompressionConfig({
+    required this.path,
+    required this.quality,
+    this.maxWidth,
+    this.maxHeight,
+  });
+}
+
 @HostApi()
-abstract class CompressionGunPluginApi {}
+abstract class CompressionGunPluginApi {
+  @async
+  String? compressImage(CompressionConfig config);
+}

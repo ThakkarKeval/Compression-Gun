@@ -319,18 +319,165 @@ std::string PigeonInternalToString(const ::flutter::EncodableValue& v) {
 }
 
 }  // namespace
+// CompressionConfig
+
+CompressionConfig::CompressionConfig(
+  const std::string& path,
+  int64_t quality)
+ : path_(path),
+    quality_(quality) {}
+
+CompressionConfig::CompressionConfig(
+  const std::string& path,
+  int64_t quality,
+  const int64_t* max_width,
+  const int64_t* max_height)
+ : path_(path),
+    quality_(quality),
+    max_width_(max_width ? std::optional<int64_t>(*max_width) : std::nullopt),
+    max_height_(max_height ? std::optional<int64_t>(*max_height) : std::nullopt) {}
+
+const std::string& CompressionConfig::path() const {
+  return path_;
+}
+
+void CompressionConfig::set_path(std::string_view value_arg) {
+  path_ = value_arg;
+}
+
+
+int64_t CompressionConfig::quality() const {
+  return quality_;
+}
+
+void CompressionConfig::set_quality(int64_t value_arg) {
+  quality_ = value_arg;
+}
+
+
+const int64_t* CompressionConfig::max_width() const {
+  return max_width_ ? &(*max_width_) : nullptr;
+}
+
+void CompressionConfig::set_max_width(const int64_t* value_arg) {
+  max_width_ = value_arg ? std::optional<int64_t>(*value_arg) : std::nullopt;
+}
+
+void CompressionConfig::set_max_width(int64_t value_arg) {
+  max_width_ = value_arg;
+}
+
+
+const int64_t* CompressionConfig::max_height() const {
+  return max_height_ ? &(*max_height_) : nullptr;
+}
+
+void CompressionConfig::set_max_height(const int64_t* value_arg) {
+  max_height_ = value_arg ? std::optional<int64_t>(*value_arg) : std::nullopt;
+}
+
+void CompressionConfig::set_max_height(int64_t value_arg) {
+  max_height_ = value_arg;
+}
+
+
+EncodableList CompressionConfig::ToEncodableList() const {
+  EncodableList list;
+  list.reserve(4);
+  list.push_back(EncodableValue(path_));
+  list.push_back(EncodableValue(quality_));
+  list.push_back(max_width_ ? EncodableValue(*max_width_) : EncodableValue());
+  list.push_back(max_height_ ? EncodableValue(*max_height_) : EncodableValue());
+  return list;
+}
+
+CompressionConfig CompressionConfig::FromEncodableList(const EncodableList& list) {
+  CompressionConfig decoded(
+    std::get<std::string>(list[0]),
+    std::get<int64_t>(list[1]));
+  auto& encodable_max_width = list[2];
+  if (!encodable_max_width.IsNull()) {
+    decoded.set_max_width(std::get<int64_t>(encodable_max_width));
+  }
+  auto& encodable_max_height = list[3];
+  if (!encodable_max_height.IsNull()) {
+    decoded.set_max_height(std::get<int64_t>(encodable_max_height));
+  }
+  return decoded;
+}
+
+bool CompressionConfig::operator==(const CompressionConfig& other) const {
+  return PigeonInternalDeepEquals(path_, other.path_) && PigeonInternalDeepEquals(quality_, other.quality_) && PigeonInternalDeepEquals(max_width_, other.max_width_) && PigeonInternalDeepEquals(max_height_, other.max_height_);
+}
+
+bool CompressionConfig::operator!=(const CompressionConfig& other) const {
+  return !(*this == other);
+}
+
+size_t CompressionConfig::Hash() const {
+  size_t result = 1;
+  result = result * 31 + PigeonInternalDeepHash(path_);
+  result = result * 31 + PigeonInternalDeepHash(quality_);
+  result = result * 31 + PigeonInternalDeepHash(max_width_);
+  result = result * 31 + PigeonInternalDeepHash(max_height_);
+  return result;
+}
+
+std::ostream& operator<<(
+  std::ostream& os,
+  const CompressionConfig& obj) {
+  os << "CompressionConfig(";
+  os << "path: ";
+  os << PigeonInternalToString(obj.path_);
+  os << ", quality: ";
+  os << PigeonInternalToString(obj.quality_);
+  os << ", max_width: ";
+  if (obj.max_width_) {
+    os << PigeonInternalToString(*obj.max_width_);
+  }
+  else {
+    os << "null";
+  }
+  os << ", max_height: ";
+  if (obj.max_height_) {
+    os << PigeonInternalToString(*obj.max_height_);
+  }
+  else {
+    os << "null";
+  }
+  os << ")";
+  return os;
+}
+
+size_t PigeonInternalDeepHash(const CompressionConfig& v) {
+  return v.Hash();
+}
+
 
 PigeonInternalCodecSerializer::PigeonInternalCodecSerializer() {}
 
 EncodableValue PigeonInternalCodecSerializer::ReadValueOfType(
   uint8_t type,
   ::flutter::ByteStreamReader* stream) const {
-  return ::flutter::StandardCodecSerializer::ReadValueOfType(type, stream);
+  switch (type) {
+    case 129: {
+        return CustomEncodableValue(CompressionConfig::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+      }
+    default:
+      return ::flutter::StandardCodecSerializer::ReadValueOfType(type, stream);
+    }
 }
 
 void PigeonInternalCodecSerializer::WriteValue(
   const EncodableValue& value,
   ::flutter::ByteStreamWriter* stream) const {
+  if (const CustomEncodableValue* custom_value = std::get_if<CustomEncodableValue>(&value)) {
+    if (custom_value->type() == typeid(CompressionConfig)) {
+      stream->WriteByte(129);
+      WriteValue(EncodableValue(std::any_cast<CompressionConfig>(*custom_value).ToEncodableList()), stream);
+      return;
+    }
+  }
   ::flutter::StandardCodecSerializer::WriteValue(value, stream);
 }
 
@@ -351,6 +498,40 @@ void CompressionGunPluginApi::SetUp(
   CompressionGunPluginApi* api,
   const std::string& message_channel_suffix) {
   const std::string prepended_suffix = message_channel_suffix.length() > 0 ? std::string(".") + message_channel_suffix : "";
+  {
+    BasicMessageChannel<> channel(binary_messenger, "dev.flutter.pigeon.compression_gun.CompressionGunPluginApi.compressImage" + prepended_suffix, &GetCodec());
+    if (api != nullptr) {
+      channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {
+        try {
+          const auto& args = std::get<EncodableList>(message);
+          const auto& encodable_config_arg = args.at(0);
+          if (encodable_config_arg.IsNull()) {
+            reply(WrapError("config_arg unexpectedly null."));
+            return;
+          }
+          const auto& config_arg = std::any_cast<const CompressionConfig&>(std::get<CustomEncodableValue>(encodable_config_arg));
+          api->CompressImage(config_arg, [reply](ErrorOr<std::optional<std::string>>&& output) {
+            if (output.has_error()) {
+              reply(WrapError(output.error()));
+              return;
+            }
+            EncodableList wrapped;
+            auto output_optional = std::move(output).TakeValue();
+            if (output_optional) {
+              wrapped.push_back(EncodableValue(std::move(output_optional).value()));
+            } else {
+              wrapped.push_back(EncodableValue());
+            }
+            reply(EncodableValue(std::move(wrapped)));
+          });
+        } catch (const std::exception& exception) {
+          reply(WrapError(exception.what()));
+        }
+      });
+    } else {
+      channel.SetMessageHandler(nullptr);
+    }
+  }
 }
 
 EncodableValue CompressionGunPluginApi::WrapError(std::string_view error_message) {

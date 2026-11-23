@@ -6,7 +6,11 @@ import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 class MockCompressionGunPlatform
     with MockPlatformInterfaceMixin
-    implements CompressionGunPlatform {}
+    implements CompressionGunPlatform {
+  @override
+  Future<String?> compressImage(CompressionConfig config) =>
+      Future.value(config.path);
+}
 
 void main() {
   final initialPlatform = CompressionGunPlatform.instance;
@@ -15,8 +19,14 @@ void main() {
     expect(initialPlatform, isInstanceOf<PigeonCompressionGun>());
   });
 
-  test('can instantiate CompressionGun', () {
+  test('compressImage returns compressed path', () async {
     final compressionGun = CompressionGun();
-    expect(compressionGun, isNotNull);
+    final fakePlatform = MockCompressionGunPlatform();
+    CompressionGunPlatform.instance = fakePlatform;
+
+    final result = await compressionGun.compressImage(
+      CompressionConfig(path: 'test.jpg', quality: 80),
+    );
+    expect(result, 'test.jpg');
   });
 }

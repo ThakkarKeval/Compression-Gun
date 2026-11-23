@@ -23,4 +23,10 @@ CompressionGunPlugin::CompressionGunPlugin() {}
 
 CompressionGunPlugin::~CompressionGunPlugin() {}
 
+void CompressionGunPlugin::CompressImage(
+    const CompressionConfig& config,
+    std::function<void(ErrorOr<std::optional<std::string>> reply)> result) {
+  result(config.path());
+}
+
 }  // namespace compression_gun

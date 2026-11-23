@@ -286,6 +286,172 @@ static gchar* G_GNUC_UNUSED flpigeon_to_string(FlValue* value) {
 }
 
 
+struct _CompressionGunCompressionConfig {
+  GObject parent_instance;
+
+  gchar* path;
+  int64_t quality;
+  int64_t* max_width;
+  int64_t* max_height;
+};
+
+G_DEFINE_TYPE(CompressionGunCompressionConfig, compression_gun_compression_config, G_TYPE_OBJECT)
+
+static void compression_gun_compression_config_dispose(GObject* object) {
+  CompressionGunCompressionConfig* self = COMPRESSION_GUN_COMPRESSION_CONFIG(object);
+  g_clear_pointer(&self->path, g_free);
+  g_clear_pointer(&self->max_width, g_free);
+  g_clear_pointer(&self->max_height, g_free);
+  G_OBJECT_CLASS(compression_gun_compression_config_parent_class)->dispose(object);
+}
+
+static void compression_gun_compression_config_init(CompressionGunCompressionConfig* self) {
+}
+
+static void compression_gun_compression_config_class_init(CompressionGunCompressionConfigClass* klass) {
+  G_OBJECT_CLASS(klass)->dispose = compression_gun_compression_config_dispose;
+}
+
+CompressionGunCompressionConfig* compression_gun_compression_config_new(const gchar* path, int64_t quality, int64_t* max_width, int64_t* max_height) {
+  CompressionGunCompressionConfig* self = COMPRESSION_GUN_COMPRESSION_CONFIG(g_object_new(compression_gun_compression_config_get_type(), nullptr));
+  self->path = g_strdup(path);
+  self->quality = quality;
+  if (max_width != nullptr) {
+    self->max_width = static_cast<int64_t*>(malloc(sizeof(int64_t)));
+    *self->max_width = *max_width;
+  }
+  else {
+    self->max_width = nullptr;
+  }
+  if (max_height != nullptr) {
+    self->max_height = static_cast<int64_t*>(malloc(sizeof(int64_t)));
+    *self->max_height = *max_height;
+  }
+  else {
+    self->max_height = nullptr;
+  }
+  return self;
+}
+
+const gchar* compression_gun_compression_config_get_path(CompressionGunCompressionConfig* self) {
+  g_return_val_if_fail(COMPRESSION_GUN_IS_COMPRESSION_CONFIG(self), nullptr);
+  return self->path;
+}
+
+int64_t compression_gun_compression_config_get_quality(CompressionGunCompressionConfig* self) {
+  g_return_val_if_fail(COMPRESSION_GUN_IS_COMPRESSION_CONFIG(self), 0);
+  return self->quality;
+}
+
+int64_t* compression_gun_compression_config_get_max_width(CompressionGunCompressionConfig* self) {
+  g_return_val_if_fail(COMPRESSION_GUN_IS_COMPRESSION_CONFIG(self), nullptr);
+  return self->max_width;
+}
+
+int64_t* compression_gun_compression_config_get_max_height(CompressionGunCompressionConfig* self) {
+  g_return_val_if_fail(COMPRESSION_GUN_IS_COMPRESSION_CONFIG(self), nullptr);
+  return self->max_height;
+}
+
+static FlValue* compression_gun_compression_config_to_list(CompressionGunCompressionConfig* self) {
+  FlValue* values = fl_value_new_list();
+  fl_value_append_take(values, fl_value_new_string(self->path));
+  fl_value_append_take(values, fl_value_new_int(self->quality));
+  fl_value_append_take(values, self->max_width != nullptr ? fl_value_new_int(*self->max_width) : fl_value_new_null());
+  fl_value_append_take(values, self->max_height != nullptr ? fl_value_new_int(*self->max_height) : fl_value_new_null());
+  return values;
+}
+
+static CompressionGunCompressionConfig* compression_gun_compression_config_new_from_list(FlValue* values) {
+  FlValue* value0 = fl_value_get_list_value(values, 0);
+  const gchar* path = fl_value_get_string(value0);
+  FlValue* value1 = fl_value_get_list_value(values, 1);
+  int64_t quality = fl_value_get_int(value1);
+  FlValue* value2 = fl_value_get_list_value(values, 2);
+  int64_t* max_width = nullptr;
+  int64_t max_width_value;
+  if (fl_value_get_type(value2) != FL_VALUE_TYPE_NULL) {
+    max_width_value = fl_value_get_int(value2);
+    max_width = &max_width_value;
+  }
+  FlValue* value3 = fl_value_get_list_value(values, 3);
+  int64_t* max_height = nullptr;
+  int64_t max_height_value;
+  if (fl_value_get_type(value3) != FL_VALUE_TYPE_NULL) {
+    max_height_value = fl_value_get_int(value3);
+    max_height = &max_height_value;
+  }
+  return compression_gun_compression_config_new(path, quality, max_width, max_height);
+}
+
+gboolean compression_gun_compression_config_equals(CompressionGunCompressionConfig* a, CompressionGunCompressionConfig* b) {
+  if (a == b) {
+    return TRUE;
+  }
+  if (a == nullptr || b == nullptr) {
+    return FALSE;
+  }
+  if (g_strcmp0(a->path, b->path) != 0) {
+    return FALSE;
+  }
+  if (a->quality != b->quality) {
+    return FALSE;
+  }
+  if ((a->max_width == nullptr) != (b->max_width == nullptr)) {
+    return FALSE;
+  }
+  if (a->max_width != nullptr && *a->max_width != *b->max_width) {
+    return FALSE;
+  }
+  if ((a->max_height == nullptr) != (b->max_height == nullptr)) {
+    return FALSE;
+  }
+  if (a->max_height != nullptr && *a->max_height != *b->max_height) {
+    return FALSE;
+  }
+  return TRUE;
+}
+
+guint compression_gun_compression_config_hash(CompressionGunCompressionConfig* self) {
+  g_return_val_if_fail(COMPRESSION_GUN_IS_COMPRESSION_CONFIG(self), 0);
+  guint result = 0;
+  result = result * 31 + (self->path != nullptr ? g_str_hash(self->path) : 0);
+  result = result * 31 + static_cast<guint>(self->quality);
+  result = result * 31 + (self->max_width != nullptr ? static_cast<guint>(*self->max_width) : 0);
+  result = result * 31 + (self->max_height != nullptr ? static_cast<guint>(*self->max_height) : 0);
+  return result;
+}
+
+gchar* compression_gun_compression_config_to_string(CompressionGunCompressionConfig* self) {
+  g_return_val_if_fail(COMPRESSION_GUN_IS_COMPRESSION_CONFIG(self), NULL);
+  GString* str = g_string_new("CompressionConfig(");
+  g_string_append(str, "path: ");
+  if (self->path != nullptr) {
+    g_string_append_printf(str, "\"%s\"", self->path);
+  }
+  else {
+    g_string_append(str, "null");
+  }
+  g_string_append(str, ", quality: ");
+  g_string_append_printf(str, "%" G_GINT64_FORMAT, self->quality);
+  g_string_append(str, ", max_width: ");
+  if (self->max_width != nullptr) {
+    g_string_append_printf(str, "%" G_GINT64_FORMAT, *self->max_width);
+  }
+  else {
+    g_string_append(str, "null");
+  }
+  g_string_append(str, ", max_height: ");
+  if (self->max_height != nullptr) {
+    g_string_append_printf(str, "%" G_GINT64_FORMAT, *self->max_height);
+  }
+  else {
+    g_string_append(str, "null");
+  }
+  g_string_append(str, ")");
+  return g_string_free(str, FALSE);
+}
+
 struct _CompressionGunMessageCodec {
   FlStandardMessageCodec parent_instance;
 
@@ -293,18 +459,45 @@ struct _CompressionGunMessageCodec {
 
 G_DEFINE_TYPE(CompressionGunMessageCodec, compression_gun_message_codec, fl_standard_message_codec_get_type())
 
+const int compression_gun_compression_config_type_id = 129;
+
+static gboolean compression_gun_message_codec_write_compression_gun_compression_config(FlStandardMessageCodec* codec, GByteArray* buffer, CompressionGunCompressionConfig* value, GError** error) {
+  uint8_t type = compression_gun_compression_config_type_id;
+  g_byte_array_append(buffer, &type, sizeof(uint8_t));
+  g_autoptr(FlValue) values = compression_gun_compression_config_to_list(value);
+  return fl_standard_message_codec_write_value(codec, buffer, values, error);
+}
 
 static gboolean compression_gun_message_codec_write_value(FlStandardMessageCodec* codec, GByteArray* buffer, FlValue* value, GError** error) {
   if (fl_value_get_type(value) == FL_VALUE_TYPE_CUSTOM) {
     switch (fl_value_get_custom_type(value)) {
+      case compression_gun_compression_config_type_id:
+        return compression_gun_message_codec_write_compression_gun_compression_config(codec, buffer, COMPRESSION_GUN_COMPRESSION_CONFIG(fl_value_get_custom_value_object(value)), error);
     }
   }
 
   return FL_STANDARD_MESSAGE_CODEC_CLASS(compression_gun_message_codec_parent_class)->write_value(codec, buffer, value, error);
 }
 
+static FlValue* compression_gun_message_codec_read_compression_gun_compression_config(FlStandardMessageCodec* codec, GBytes* buffer, size_t* offset, GError** error) {
+  g_autoptr(FlValue) values = fl_standard_message_codec_read_value(codec, buffer, offset, error);
+  if (values == nullptr) {
+    return nullptr;
+  }
+
+  g_autoptr(CompressionGunCompressionConfig) value = compression_gun_compression_config_new_from_list(values);
+  if (value == nullptr) {
+    g_set_error(error, FL_MESSAGE_CODEC_ERROR, FL_MESSAGE_CODEC_ERROR_FAILED, "Invalid data received for MessageData");
+    return nullptr;
+  }
+
+  return fl_value_new_custom_object(compression_gun_compression_config_type_id, G_OBJECT(value));
+}
+
 static FlValue* compression_gun_message_codec_read_value_of_type(FlStandardMessageCodec* codec, GBytes* buffer, size_t* offset, int type, GError** error) {
   switch (type) {
+    case compression_gun_compression_config_type_id:
+      return compression_gun_message_codec_read_compression_gun_compression_config(codec, buffer, offset, error);
     default:
       return FL_STANDARD_MESSAGE_CODEC_CLASS(compression_gun_message_codec_parent_class)->read_value_of_type(codec, buffer, offset, type, error);
   }
@@ -320,6 +513,75 @@ static void compression_gun_message_codec_class_init(CompressionGunMessageCodecC
 
 static CompressionGunMessageCodec* compression_gun_message_codec_new() {
   CompressionGunMessageCodec* self = COMPRESSION_GUN_MESSAGE_CODEC(g_object_new(compression_gun_message_codec_get_type(), nullptr));
+  return self;
+}
+
+struct _CompressionGunCompressionGunPluginApiResponseHandle {
+  GObject parent_instance;
+
+  FlBasicMessageChannel* channel;
+  FlBasicMessageChannelResponseHandle* response_handle;
+};
+
+G_DEFINE_TYPE(CompressionGunCompressionGunPluginApiResponseHandle, compression_gun_compression_gun_plugin_api_response_handle, G_TYPE_OBJECT)
+
+static void compression_gun_compression_gun_plugin_api_response_handle_dispose(GObject* object) {
+  CompressionGunCompressionGunPluginApiResponseHandle* self = COMPRESSION_GUN_COMPRESSION_GUN_PLUGIN_API_RESPONSE_HANDLE(object);
+  g_clear_object(&self->channel);
+  g_clear_object(&self->response_handle);
+  G_OBJECT_CLASS(compression_gun_compression_gun_plugin_api_response_handle_parent_class)->dispose(object);
+}
+
+static void compression_gun_compression_gun_plugin_api_response_handle_init(CompressionGunCompressionGunPluginApiResponseHandle* self) {
+}
+
+static void compression_gun_compression_gun_plugin_api_response_handle_class_init(CompressionGunCompressionGunPluginApiResponseHandleClass* klass) {
+  G_OBJECT_CLASS(klass)->dispose = compression_gun_compression_gun_plugin_api_response_handle_dispose;
+}
+
+static CompressionGunCompressionGunPluginApiResponseHandle* compression_gun_compression_gun_plugin_api_response_handle_new(FlBasicMessageChannel* channel, FlBasicMessageChannelResponseHandle* response_handle) {
+  CompressionGunCompressionGunPluginApiResponseHandle* self = COMPRESSION_GUN_COMPRESSION_GUN_PLUGIN_API_RESPONSE_HANDLE(g_object_new(compression_gun_compression_gun_plugin_api_response_handle_get_type(), nullptr));
+  self->channel = FL_BASIC_MESSAGE_CHANNEL(g_object_ref(channel));
+  self->response_handle = FL_BASIC_MESSAGE_CHANNEL_RESPONSE_HANDLE(g_object_ref(response_handle));
+  return self;
+}
+
+G_DECLARE_FINAL_TYPE(CompressionGunCompressionGunPluginApiCompressImageResponse, compression_gun_compression_gun_plugin_api_compress_image_response, COMPRESSION_GUN, COMPRESSION_GUN_PLUGIN_API_COMPRESS_IMAGE_RESPONSE, GObject)
+
+struct _CompressionGunCompressionGunPluginApiCompressImageResponse {
+  GObject parent_instance;
+
+  FlValue* value;
+};
+
+G_DEFINE_TYPE(CompressionGunCompressionGunPluginApiCompressImageResponse, compression_gun_compression_gun_plugin_api_compress_image_response, G_TYPE_OBJECT)
+
+static void compression_gun_compression_gun_plugin_api_compress_image_response_dispose(GObject* object) {
+  CompressionGunCompressionGunPluginApiCompressImageResponse* self = COMPRESSION_GUN_COMPRESSION_GUN_PLUGIN_API_COMPRESS_IMAGE_RESPONSE(object);
+  g_clear_pointer(&self->value, fl_value_unref);
+  G_OBJECT_CLASS(compression_gun_compression_gun_plugin_api_compress_image_response_parent_class)->dispose(object);
+}
+
+static void compression_gun_compression_gun_plugin_api_compress_image_response_init(CompressionGunCompressionGunPluginApiCompressImageResponse* self) {
+}
+
+static void compression_gun_compression_gun_plugin_api_compress_image_response_class_init(CompressionGunCompressionGunPluginApiCompressImageResponseClass* klass) {
+  G_OBJECT_CLASS(klass)->dispose = compression_gun_compression_gun_plugin_api_compress_image_response_dispose;
+}
+
+static CompressionGunCompressionGunPluginApiCompressImageResponse* compression_gun_compression_gun_plugin_api_compress_image_response_new(const gchar* return_value) {
+  CompressionGunCompressionGunPluginApiCompressImageResponse* self = COMPRESSION_GUN_COMPRESSION_GUN_PLUGIN_API_COMPRESS_IMAGE_RESPONSE(g_object_new(compression_gun_compression_gun_plugin_api_compress_image_response_get_type(), nullptr));
+  self->value = fl_value_new_list();
+  fl_value_append_take(self->value, return_value != nullptr ? fl_value_new_string(return_value) : fl_value_new_null());
+  return self;
+}
+
+static CompressionGunCompressionGunPluginApiCompressImageResponse* compression_gun_compression_gun_plugin_api_compress_image_response_new_error(const gchar* code, const gchar* message, FlValue* details) {
+  CompressionGunCompressionGunPluginApiCompressImageResponse* self = COMPRESSION_GUN_COMPRESSION_GUN_PLUGIN_API_COMPRESS_IMAGE_RESPONSE(g_object_new(compression_gun_compression_gun_plugin_api_compress_image_response_get_type(), nullptr));
+  self->value = fl_value_new_list();
+  fl_value_append_take(self->value, fl_value_new_string(code));
+  fl_value_append_take(self->value, fl_value_new_string(message != nullptr ? message : ""));
+  fl_value_append_take(self->value, details != nullptr ? fl_value_ref(details) : fl_value_new_null());
   return self;
 }
 
@@ -357,15 +619,50 @@ static CompressionGunCompressionGunPluginApi* compression_gun_compression_gun_pl
   return self;
 }
 
+static void compression_gun_compression_gun_plugin_api_compress_image_cb(FlBasicMessageChannel* channel, FlValue* message_, FlBasicMessageChannelResponseHandle* response_handle, gpointer user_data) {
+  CompressionGunCompressionGunPluginApi* self = COMPRESSION_GUN_COMPRESSION_GUN_PLUGIN_API(user_data);
+
+  if (self->vtable == nullptr || self->vtable->compress_image == nullptr) {
+    return;
+  }
+
+  FlValue* value0 = fl_value_get_list_value(message_, 0);
+  CompressionGunCompressionConfig* config = COMPRESSION_GUN_COMPRESSION_CONFIG(fl_value_get_custom_value_object(value0));
+  g_autoptr(CompressionGunCompressionGunPluginApiResponseHandle) handle = compression_gun_compression_gun_plugin_api_response_handle_new(channel, response_handle);
+  self->vtable->compress_image(config, handle, self->user_data);
+}
+
 void compression_gun_compression_gun_plugin_api_set_method_handlers(FlBinaryMessenger* messenger, const gchar* suffix, const CompressionGunCompressionGunPluginApiVTable* vtable, gpointer user_data, GDestroyNotify user_data_free_func) {
   g_autofree gchar* dot_suffix = suffix != nullptr ? g_strdup_printf(".%s", suffix) : g_strdup("");
   g_autoptr(CompressionGunCompressionGunPluginApi) api_data = compression_gun_compression_gun_plugin_api_new(vtable, user_data, user_data_free_func);
 
   g_autoptr(CompressionGunMessageCodec) codec = compression_gun_message_codec_new();
+  g_autofree gchar* compress_image_channel_name = g_strdup_printf("dev.flutter.pigeon.compression_gun.CompressionGunPluginApi.compressImage%s", dot_suffix);
+  g_autoptr(FlBasicMessageChannel) compress_image_channel = fl_basic_message_channel_new(messenger, compress_image_channel_name, FL_MESSAGE_CODEC(codec));
+  fl_basic_message_channel_set_message_handler(compress_image_channel, compression_gun_compression_gun_plugin_api_compress_image_cb, g_object_ref(api_data), g_object_unref);
 }
 
 void compression_gun_compression_gun_plugin_api_clear_method_handlers(FlBinaryMessenger* messenger, const gchar* suffix) {
   g_autofree gchar* dot_suffix = suffix != nullptr ? g_strdup_printf(".%s", suffix) : g_strdup("");
 
   g_autoptr(CompressionGunMessageCodec) codec = compression_gun_message_codec_new();
+  g_autofree gchar* compress_image_channel_name = g_strdup_printf("dev.flutter.pigeon.compression_gun.CompressionGunPluginApi.compressImage%s", dot_suffix);
+  g_autoptr(FlBasicMessageChannel) compress_image_channel = fl_basic_message_channel_new(messenger, compress_image_channel_name, FL_MESSAGE_CODEC(codec));
+  fl_basic_message_channel_set_message_handler(compress_image_channel, nullptr, nullptr, nullptr);
+}
+
+void compression_gun_compression_gun_plugin_api_respond_compress_image(CompressionGunCompressionGunPluginApiResponseHandle* response_handle, const gchar* return_value) {
+  g_autoptr(CompressionGunCompressionGunPluginApiCompressImageResponse) response = compression_gun_compression_gun_plugin_api_compress_image_response_new(return_value);
+  g_autoptr(GError) error = nullptr;
+  if (!fl_basic_message_channel_respond(response_handle->channel, response_handle->response_handle, response->value, &error)) {
+    g_warning("Failed to send response to %s.%s: %s", "CompressionGunPluginApi", "compressImage", error->message);
+  }
+}
+
+void compression_gun_compression_gun_plugin_api_respond_error_compress_image(CompressionGunCompressionGunPluginApiResponseHandle* response_handle, const gchar* code, const gchar* message, FlValue* details) {
+  g_autoptr(CompressionGunCompressionGunPluginApiCompressImageResponse) response = compression_gun_compression_gun_plugin_api_compress_image_response_new_error(code, message, details);
+  g_autoptr(GError) error = nullptr;
+  if (!fl_basic_message_channel_respond(response_handle->channel, response_handle->response_handle, response->value, &error)) {
+    g_warning("Failed to send response to %s.%s: %s", "CompressionGunPluginApi", "compressImage", error->message);
+  }
 }
