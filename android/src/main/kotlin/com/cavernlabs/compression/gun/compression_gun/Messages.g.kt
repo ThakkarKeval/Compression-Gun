@@ -21,6 +21,9 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 private object MessagesPigeonUtils {
 
+  fun createConnectionError(channelName: String): FlutterError {
+    return FlutterError("channel-error",  "Unable to establish connection on channel: '$channelName'.", "")  }
+
   fun wrapResult(result: Any?): List<Any?> {
     return listOf(result)
   }
@@ -198,6 +201,20 @@ class FlutterError (
   val details: Any? = null
 ) : RuntimeException()
 
+enum class IosVideoCompressorEngine(val raw: Int) {
+  AV_FOUNDATION_FAST(0),
+  FFMPEG_VIDEO_TOOLBOX(1),
+  FFMPEG_X264(2);
+
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): IosVideoCompressorEngine? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
+
 /** Generated class from Pigeon that represents data sent in messages. */
 data class CompressionConfig (
   val path: String,
@@ -246,12 +263,129 @@ data class CompressionConfig (
     return "CompressionConfig(path=$path, quality=$quality, maxWidth=$maxWidth, maxHeight=$maxHeight)"
   }
 }
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class VideoCompressionConfig (
+  val path: String,
+  val outputPath: String? = null,
+  val engine: IosVideoCompressorEngine,
+  val taskId: String? = null
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): VideoCompressionConfig {
+      val path = pigeonVar_list[0] as String
+      val outputPath = pigeonVar_list[1] as String?
+      val engine = pigeonVar_list[2] as IosVideoCompressorEngine
+      val taskId = pigeonVar_list[3] as String?
+      return VideoCompressionConfig(path, outputPath, engine, taskId)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      path,
+      outputPath,
+      engine,
+      taskId,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as VideoCompressionConfig
+    return MessagesPigeonUtils.deepEquals(this.path, other.path) && MessagesPigeonUtils.deepEquals(this.outputPath, other.outputPath) && MessagesPigeonUtils.deepEquals(this.engine, other.engine) && MessagesPigeonUtils.deepEquals(this.taskId, other.taskId)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.path)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.outputPath)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.engine)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.taskId)
+    return result
+  }
+  override fun toString(): String {
+    return "VideoCompressionConfig(path=$path, outputPath=$outputPath, engine=$engine, taskId=$taskId)"
+  }
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class VideoCompressionResult (
+  val outputPath: String,
+  val encoder: String,
+  val bitrate: Long? = null,
+  val durationSeconds: Double,
+  val usedOriginal: Boolean
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): VideoCompressionResult {
+      val outputPath = pigeonVar_list[0] as String
+      val encoder = pigeonVar_list[1] as String
+      val bitrate = pigeonVar_list[2] as Long?
+      val durationSeconds = pigeonVar_list[3] as Double
+      val usedOriginal = pigeonVar_list[4] as Boolean
+      return VideoCompressionResult(outputPath, encoder, bitrate, durationSeconds, usedOriginal)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      outputPath,
+      encoder,
+      bitrate,
+      durationSeconds,
+      usedOriginal,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as VideoCompressionResult
+    return MessagesPigeonUtils.deepEquals(this.outputPath, other.outputPath) && MessagesPigeonUtils.deepEquals(this.encoder, other.encoder) && MessagesPigeonUtils.deepEquals(this.bitrate, other.bitrate) && MessagesPigeonUtils.deepEquals(this.durationSeconds, other.durationSeconds) && MessagesPigeonUtils.deepEquals(this.usedOriginal, other.usedOriginal)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.outputPath)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.encoder)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.bitrate)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.durationSeconds)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.usedOriginal)
+    return result
+  }
+  override fun toString(): String {
+    return "VideoCompressionResult(outputPath=$outputPath, encoder=$encoder, bitrate=$bitrate, durationSeconds=$durationSeconds, usedOriginal=$usedOriginal)"
+  }
+}
 private open class MessagesPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
       129.toByte() -> {
+        (readValue(buffer) as Long?)?.let {
+          IosVideoCompressorEngine.ofRaw(it.toInt())
+        }
+      }
+      130.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           CompressionConfig.fromList(it)
+        }
+      }
+      131.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          VideoCompressionConfig.fromList(it)
+        }
+      }
+      132.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          VideoCompressionResult.fromList(it)
         }
       }
       else -> super.readValueOfType(type, buffer)
@@ -259,8 +393,20 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
   }
   override fun writeValue(stream: ByteArrayOutputStream, value: Any?)   {
     when (value) {
-      is CompressionConfig -> {
+      is IosVideoCompressorEngine -> {
         stream.write(129)
+        writeValue(stream, value.raw.toLong())
+      }
+      is CompressionConfig -> {
+        stream.write(130)
+        writeValue(stream, value.toList())
+      }
+      is VideoCompressionConfig -> {
+        stream.write(131)
+        writeValue(stream, value.toList())
+      }
+      is VideoCompressionResult -> {
+        stream.write(132)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -272,6 +418,8 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
 /** Generated interface from Pigeon that represents a handler of messages from Flutter. */
 interface CompressionGunPluginApi {
   suspend fun compressImage(config: CompressionConfig): String?
+  suspend fun compressVideo(config: VideoCompressionConfig): VideoCompressionResult
+  fun cancelVideoCompression(taskId: String)
 
   companion object {
     /** The codec used by CompressionGunPluginApi. */
@@ -300,6 +448,71 @@ interface CompressionGunPluginApi {
         } else {
           channel.setMessageHandler(null)
         }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.compression_gun.CompressionGunPluginApi.compressVideo$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val configArg = args[0] as VideoCompressionConfig
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.compressVideo(configArg))
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.compression_gun.CompressionGunPluginApi.cancelVideoCompression$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val taskIdArg = args[0] as String
+            val wrapped: List<Any?> = try {
+              api.cancelVideoCompression(taskIdArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+    }
+  }
+}
+/** Generated class from Pigeon that represents Flutter messages that can be called from Kotlin. */
+class CompressionGunFlutterApi(private val binaryMessenger: BinaryMessenger, private val messageChannelSuffix: String = "") {
+  companion object {
+    /** The codec used by CompressionGunFlutterApi. */
+    val codec: MessageCodec<Any?> by lazy {
+      MessagesPigeonCodec()
+    }
+  }
+  suspend fun onVideoProgress(taskIdArg: String, progressArg: Double)
+{
+    val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+    return suspendCancellableCoroutine { continuation ->
+      val channelName = "dev.flutter.pigeon.compression_gun.CompressionGunFlutterApi.onVideoProgress$separatedMessageChannelSuffix"
+      val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
+      channel.send(listOf(taskIdArg, progressArg)) {
+        if (it is List<*>) {
+          if (it.size > 1) {
+            continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))
+          } else {
+            continuation.resume(Unit)
+          }
+        } else {
+          continuation.resumeWithException(MessagesPigeonUtils.createConnectionError(channelName))
+        } 
       }
     }
   }

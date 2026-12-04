@@ -50,12 +50,19 @@ template<class T> class ErrorOr {
 
  private:
   friend class CompressionGunPluginApi;
+  friend class CompressionGunFlutterApi;
   ErrorOr() = default;
   T TakeValue() && { return std::get<T>(std::move(v_)); }
 
   std::variant<T, FlutterError> v_;
 };
 
+
+enum class IosVideoCompressorEngine {
+  kAvFoundationFast = 0,
+  kFfmpegVideoToolbox = 1,
+  kFfmpegX264 = 2
+};
 
 
 // Generated class from Pigeon that represents data sent in messages.
@@ -97,11 +104,114 @@ class CompressionConfig {
   static CompressionConfig FromEncodableList(const ::flutter::EncodableList& list);
   ::flutter::EncodableList ToEncodableList() const;
   friend class CompressionGunPluginApi;
+  friend class CompressionGunFlutterApi;
   friend class PigeonInternalCodecSerializer;
   std::string path_;
   int64_t quality_;
   std::optional<int64_t> max_width_;
   std::optional<int64_t> max_height_;
+};
+
+
+// Generated class from Pigeon that represents data sent in messages.
+class VideoCompressionConfig {
+ public:
+  // Constructs an object setting all non-nullable fields.
+  explicit VideoCompressionConfig(
+    const std::string& path,
+    const IosVideoCompressorEngine& engine);
+
+  // Constructs an object setting all fields.
+  explicit VideoCompressionConfig(
+    const std::string& path,
+    const std::string* output_path,
+    const IosVideoCompressorEngine& engine,
+    const std::string* task_id);
+
+  const std::string& path() const;
+  void set_path(std::string_view value_arg);
+
+  const std::string* output_path() const;
+  void set_output_path(const std::string_view* value_arg);
+  void set_output_path(std::string_view value_arg);
+
+  const IosVideoCompressorEngine& engine() const;
+  void set_engine(const IosVideoCompressorEngine& value_arg);
+
+  const std::string* task_id() const;
+  void set_task_id(const std::string_view* value_arg);
+  void set_task_id(std::string_view value_arg);
+
+  bool operator==(const VideoCompressionConfig& other) const;
+  bool operator!=(const VideoCompressionConfig& other) const;
+  /// Returns a hash code value for the object. This method is supported for the benefit of hash tables.
+  size_t Hash() const;
+  /// Stream output operator for formatted string representation.
+  friend std::ostream& operator<<(std::ostream& os, const VideoCompressionConfig& obj);
+ private:
+  static VideoCompressionConfig FromEncodableList(const ::flutter::EncodableList& list);
+  ::flutter::EncodableList ToEncodableList() const;
+  friend class CompressionGunPluginApi;
+  friend class CompressionGunFlutterApi;
+  friend class PigeonInternalCodecSerializer;
+  std::string path_;
+  std::optional<std::string> output_path_;
+  IosVideoCompressorEngine engine_;
+  std::optional<std::string> task_id_;
+};
+
+
+// Generated class from Pigeon that represents data sent in messages.
+class VideoCompressionResult {
+ public:
+  // Constructs an object setting all non-nullable fields.
+  explicit VideoCompressionResult(
+    const std::string& output_path,
+    const std::string& encoder,
+    double duration_seconds,
+    bool used_original);
+
+  // Constructs an object setting all fields.
+  explicit VideoCompressionResult(
+    const std::string& output_path,
+    const std::string& encoder,
+    const int64_t* bitrate,
+    double duration_seconds,
+    bool used_original);
+
+  const std::string& output_path() const;
+  void set_output_path(std::string_view value_arg);
+
+  const std::string& encoder() const;
+  void set_encoder(std::string_view value_arg);
+
+  const int64_t* bitrate() const;
+  void set_bitrate(const int64_t* value_arg);
+  void set_bitrate(int64_t value_arg);
+
+  double duration_seconds() const;
+  void set_duration_seconds(double value_arg);
+
+  bool used_original() const;
+  void set_used_original(bool value_arg);
+
+  bool operator==(const VideoCompressionResult& other) const;
+  bool operator!=(const VideoCompressionResult& other) const;
+  /// Returns a hash code value for the object. This method is supported for the benefit of hash tables.
+  size_t Hash() const;
+  /// Stream output operator for formatted string representation.
+  friend std::ostream& operator<<(std::ostream& os, const VideoCompressionResult& obj);
+ private:
+  static VideoCompressionResult FromEncodableList(const ::flutter::EncodableList& list);
+  ::flutter::EncodableList ToEncodableList() const;
+  friend class CompressionGunPluginApi;
+  friend class CompressionGunFlutterApi;
+  friend class PigeonInternalCodecSerializer;
+  std::string output_path_;
+  std::string encoder_;
+  std::optional<int64_t> bitrate_;
+  double duration_seconds_;
+  bool used_original_;
 };
 
 
@@ -131,6 +241,10 @@ class CompressionGunPluginApi {
   virtual void CompressImage(
     const CompressionConfig& config,
     std::function<void(ErrorOr<std::optional<std::string>> reply)> result) = 0;
+  virtual void CompressVideo(
+    const VideoCompressionConfig& config,
+    std::function<void(ErrorOr<VideoCompressionResult> reply)> result) = 0;
+  virtual std::optional<FlutterError> CancelVideoCompression(const std::string& task_id) = 0;
 
   // The codec used by CompressionGunPluginApi.
   static const ::flutter::StandardMessageCodec& GetCodec();
@@ -147,5 +261,23 @@ class CompressionGunPluginApi {
  protected:
   CompressionGunPluginApi() = default;
 };
+// Generated class from Pigeon that represents Flutter messages that can be called from C++.
+class CompressionGunFlutterApi {
+ public:
+  CompressionGunFlutterApi(::flutter::BinaryMessenger* binary_messenger);
+  CompressionGunFlutterApi(
+    ::flutter::BinaryMessenger* binary_messenger,
+    const std::string& message_channel_suffix);
+  static const ::flutter::StandardMessageCodec& GetCodec();
+  void OnVideoProgress(
+    const std::string& task_id,
+    double progress,
+    std::function<void(void)>&& on_success,
+    std::function<void(const FlutterError&)>&& on_error);
+ private:
+  ::flutter::BinaryMessenger* binary_messenger_;
+  std::string message_channel_suffix_;
+};
+
 }  // namespace compression_gun
 #endif  // PIGEON_MESSAGES_G_H_

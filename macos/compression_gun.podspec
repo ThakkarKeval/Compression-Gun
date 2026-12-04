@@ -5,13 +5,13 @@
 Pod::Spec.new do |s|
   s.name             = 'compression_gun'
   s.version          = '0.0.1'
-  s.summary          = 'A new Flutter project.'
+  s.summary          = 'Fast native image compression plugin for Flutter.'
   s.description      = <<-DESC
-A new Flutter project.
+A Flutter plugin for fast native image compression with configurable quality and max dimensions.
                        DESC
-  s.homepage         = 'http://example.com'
+  s.homepage         = 'https://github.com/ThakkarKeval/Compression-Gun'
   s.license          = { :file => '../LICENSE' }
-  s.author           = { 'Your Company' => 'email@example.com' }
+  s.author           = { 'Keval Thakkar' => 'kevalt.uniqual@gmail.com' }
 
   s.source           = { :path => '.' }
   s.source_files = 'compression_gun/Sources/compression_gun/**/*'
@@ -24,7 +24,7 @@ A new Flutter project.
 
   s.dependency 'FlutterMacOS'
 
-  s.platform = :osx, '10.11'
+  s.platform = :osx, '12.0'
   s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES' }
   s.swift_version = '5.0'
 end

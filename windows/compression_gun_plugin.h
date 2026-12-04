@@ -26,6 +26,14 @@ class CompressionGunPlugin : public flutter::Plugin, public CompressionGunPlugin
       const CompressionConfig& config,
       std::function<void(ErrorOr<std::optional<std::string>> reply)> result)
       override;
+
+  void CompressVideo(
+      const VideoCompressionConfig& config,
+      std::function<void(ErrorOr<VideoCompressionResult> reply)> result)
+      override;
+
+  std::optional<FlutterError> CancelVideoCompression(
+      const std::string& task_id) override;
 };
 
 }  // namespace compression_gun

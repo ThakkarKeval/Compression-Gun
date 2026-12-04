@@ -29,4 +29,15 @@ void CompressionGunPlugin::CompressImage(
   result(config.path());
 }
 
+void CompressionGunPlugin::CompressVideo(
+    const VideoCompressionConfig& config,
+    std::function<void(ErrorOr<VideoCompressionResult> reply)> result) {
+  result(FlutterError("UNIMPLEMENTED", "Video compression is currently only supported on iOS."));
+}
+
+std::optional<FlutterError> CompressionGunPlugin::CancelVideoCompression(
+    const std::string& task_id) {
+  return FlutterError("UNIMPLEMENTED", "Video compression is currently only supported on iOS.");
+}
+
 }  // namespace compression_gun

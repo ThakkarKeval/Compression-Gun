@@ -34,6 +34,16 @@ Object? _extractReplyValueOrThrow(
   return replyList.firstOrNull;
 }
 
+
+List<Object?> wrapResponse({Object? result, PlatformException? error, bool empty = false}) {
+  if (empty) {
+    return <Object?>[];
+  }
+  if (error == null) {
+    return <Object?>[result];
+  }
+  return <Object?>[error.code, error.message, error.details];
+}
 bool _deepEquals(Object? a, Object? b) {
   if (identical(a, b)) {
     return true;
@@ -97,6 +107,12 @@ int _deepHash(Object? value) {
 }
 
 
+enum IosVideoCompressorEngine {
+  avFoundationFast,
+  ffmpegVideoToolbox,
+  ffmpegX264;
+}
+
 class CompressionConfig {
   CompressionConfig({
     required this.path,
@@ -157,6 +173,131 @@ class CompressionConfig {
   }
 }
 
+class VideoCompressionConfig {
+  VideoCompressionConfig({
+    required this.path,
+    this.outputPath,
+    required this.engine,
+    this.taskId,
+  });
+
+  String path;
+
+  String? outputPath;
+
+  IosVideoCompressorEngine engine;
+
+  String? taskId;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      path,
+      outputPath,
+      engine,
+      taskId,
+    ];
+  }
+
+  Object encode() {
+    return _toList();  }
+
+  static VideoCompressionConfig decode(Object result) {
+    result as List<Object?>;
+    return VideoCompressionConfig(
+      path: result[0]! as String,
+      outputPath: result[1] as String?,
+      engine: result[2]! as IosVideoCompressorEngine,
+      taskId: result[3] as String?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! VideoCompressionConfig || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(path, other.path) && _deepEquals(outputPath, other.outputPath) && _deepEquals(engine, other.engine) && _deepEquals(taskId, other.taskId);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'VideoCompressionConfig(path: $path, outputPath: $outputPath, engine: $engine, taskId: $taskId)';
+  }
+}
+
+class VideoCompressionResult {
+  VideoCompressionResult({
+    required this.outputPath,
+    required this.encoder,
+    this.bitrate,
+    required this.durationSeconds,
+    required this.usedOriginal,
+  });
+
+  String outputPath;
+
+  String encoder;
+
+  int? bitrate;
+
+  double durationSeconds;
+
+  bool usedOriginal;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      outputPath,
+      encoder,
+      bitrate,
+      durationSeconds,
+      usedOriginal,
+    ];
+  }
+
+  Object encode() {
+    return _toList();  }
+
+  static VideoCompressionResult decode(Object result) {
+    result as List<Object?>;
+    return VideoCompressionResult(
+      outputPath: result[0]! as String,
+      encoder: result[1]! as String,
+      bitrate: result[2] as int?,
+      durationSeconds: result[3]! as double,
+      usedOriginal: result[4]! as bool,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! VideoCompressionResult || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(outputPath, other.outputPath) && _deepEquals(encoder, other.encoder) && _deepEquals(bitrate, other.bitrate) && _deepEquals(durationSeconds, other.durationSeconds) && _deepEquals(usedOriginal, other.usedOriginal);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'VideoCompressionResult(outputPath: $outputPath, encoder: $encoder, bitrate: $bitrate, durationSeconds: $durationSeconds, usedOriginal: $usedOriginal)';
+  }
+}
+
 
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
@@ -165,8 +306,17 @@ class _PigeonCodec extends StandardMessageCodec {
     if (value is int) {
       buffer.putUint8(4);
       buffer.putInt64(value);
-    }    else if (value is CompressionConfig) {
+    }    else if (value is IosVideoCompressorEngine) {
       buffer.putUint8(129);
+      writeValue(buffer, value.index);
+    }    else if (value is CompressionConfig) {
+      buffer.putUint8(130);
+      writeValue(buffer, value.encode());
+    }    else if (value is VideoCompressionConfig) {
+      buffer.putUint8(131);
+      writeValue(buffer, value.encode());
+    }    else if (value is VideoCompressionResult) {
+      buffer.putUint8(132);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -177,7 +327,14 @@ class _PigeonCodec extends StandardMessageCodec {
   Object? readValueOfType(int type, ReadBuffer buffer) {
     switch (type) {
       case 129:
+        final value = readValue(buffer) as int?;
+        return value == null ? null : IosVideoCompressorEngine.values[value];
+      case 130:
         return CompressionConfig.decode(readValue(buffer)!);
+      case 131:
+        return VideoCompressionConfig.decode(readValue(buffer)!);
+      case 132:
+        return VideoCompressionResult.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -217,5 +374,76 @@ class CompressionGunPluginApi {
     )
     ;
     return pigeonVar_replyValue as String?;
+  }
+
+  Future<VideoCompressionResult> compressVideo(VideoCompressionConfig config) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.compression_gun.CompressionGunPluginApi.compressVideo$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[config]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
+    return pigeonVar_replyValue! as VideoCompressionResult;
+  }
+
+  Future<void> cancelVideoCompression(String taskId) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.compression_gun.CompressionGunPluginApi.cancelVideoCompression$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[taskId]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
+  }
+}
+
+abstract class CompressionGunFlutterApi {
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  void onVideoProgress(String taskId, double progress);
+
+  static void setUp(CompressionGunFlutterApi? api, {
+    BinaryMessenger? binaryMessenger, 
+    String messageChannelSuffix = '',
+  }) 
+{
+    messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+    {
+      final pigeonVar_channel = BasicMessageChannel<Object?>(
+          'dev.flutter.pigeon.compression_gun.CompressionGunFlutterApi.onVideoProgress$messageChannelSuffix', pigeonChannelCodec,
+          binaryMessenger: binaryMessenger);
+      if (api == null) {
+        pigeonVar_channel.setMessageHandler(null);
+      } else {
+        pigeonVar_channel.setMessageHandler((Object? message) async {
+          final List<Object?> args = message! as List<Object?>;
+          final String arg_taskId = args[0]! as String;
+          final double arg_progress = args[1]! as double;
+          try {
+            api.onVideoProgress(arg_taskId, arg_progress);
+            return wrapResponse(empty: true);
+          } on PlatformException catch (e) {
+            return wrapResponse(error: e);
+          }          catch (e) {
+            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          }
+        });
+      }
+    }
   }
 }

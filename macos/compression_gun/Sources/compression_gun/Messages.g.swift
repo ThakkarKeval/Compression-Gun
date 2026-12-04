@@ -55,6 +55,10 @@ private func wrapError(_ error: Any) -> [Any?] {
   ]
 }
 
+private func createConnectionError(withChannelName channelName: String) -> PigeonError {
+  return PigeonError(code: "channel-error", message: "Unable to establish connection on channel: '\(channelName)'.", details: "")
+}
+
 enum MessagesPigeonInternal {
   static func isNullish(_ value: Any?) -> Bool {
     guard let innerValue = value else {
@@ -184,6 +188,12 @@ private func nilOrValue<T>(_ value: Any?) -> T? {
 }
 
 
+enum IosVideoCompressorEngine: Int, CaseIterable {
+  case avFoundationFast = 0
+  case ffmpegVideoToolbox = 1
+  case ffmpegX264 = 2
+}
+
 /// Generated class from Pigeon that represents data sent in messages.
 struct CompressionConfig: Hashable, CustomStringConvertible {
   var path: String
@@ -234,11 +244,126 @@ struct CompressionConfig: Hashable, CustomStringConvertible {
   }
 }
 
+/// Generated class from Pigeon that represents data sent in messages.
+struct VideoCompressionConfig: Hashable, CustomStringConvertible {
+  var path: String
+  var outputPath: String? = nil
+  var engine: IosVideoCompressorEngine
+  var taskId: String? = nil
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> VideoCompressionConfig? {
+    let path = pigeonVar_list[0] as! String
+    let outputPath: String? = nilOrValue(pigeonVar_list[1])
+    let engine = pigeonVar_list[2] as! IosVideoCompressorEngine
+    let taskId: String? = nilOrValue(pigeonVar_list[3])
+
+    return VideoCompressionConfig(
+      path: path,
+      outputPath: outputPath,
+      engine: engine,
+      taskId: taskId
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      path,
+      outputPath,
+      engine,
+      taskId,
+    ]
+  }
+  static func == (lhs: VideoCompressionConfig, rhs: VideoCompressionConfig) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return MessagesPigeonInternal.deepEquals(lhs.path, rhs.path) && MessagesPigeonInternal.deepEquals(lhs.outputPath, rhs.outputPath) && MessagesPigeonInternal.deepEquals(lhs.engine, rhs.engine) && MessagesPigeonInternal.deepEquals(lhs.taskId, rhs.taskId)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("VideoCompressionConfig")
+    MessagesPigeonInternal.deepHash(value: path, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: outputPath, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: engine, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: taskId, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "VideoCompressionConfig(path: \(String(describing: path)), outputPath: \(String(describing: outputPath)), engine: \(String(describing: engine)), taskId: \(String(describing: taskId)))"
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
+struct VideoCompressionResult: Hashable, CustomStringConvertible {
+  var outputPath: String
+  var encoder: String
+  var bitrate: Int64? = nil
+  var durationSeconds: Double
+  var usedOriginal: Bool
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> VideoCompressionResult? {
+    let outputPath = pigeonVar_list[0] as! String
+    let encoder = pigeonVar_list[1] as! String
+    let bitrate: Int64? = nilOrValue(pigeonVar_list[2])
+    let durationSeconds = pigeonVar_list[3] as! Double
+    let usedOriginal = pigeonVar_list[4] as! Bool
+
+    return VideoCompressionResult(
+      outputPath: outputPath,
+      encoder: encoder,
+      bitrate: bitrate,
+      durationSeconds: durationSeconds,
+      usedOriginal: usedOriginal
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      outputPath,
+      encoder,
+      bitrate,
+      durationSeconds,
+      usedOriginal,
+    ]
+  }
+  static func == (lhs: VideoCompressionResult, rhs: VideoCompressionResult) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return MessagesPigeonInternal.deepEquals(lhs.outputPath, rhs.outputPath) && MessagesPigeonInternal.deepEquals(lhs.encoder, rhs.encoder) && MessagesPigeonInternal.deepEquals(lhs.bitrate, rhs.bitrate) && MessagesPigeonInternal.deepEquals(lhs.durationSeconds, rhs.durationSeconds) && MessagesPigeonInternal.deepEquals(lhs.usedOriginal, rhs.usedOriginal)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("VideoCompressionResult")
+    MessagesPigeonInternal.deepHash(value: outputPath, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: encoder, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: bitrate, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: durationSeconds, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: usedOriginal, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "VideoCompressionResult(outputPath: \(String(describing: outputPath)), encoder: \(String(describing: encoder)), bitrate: \(String(describing: bitrate)), durationSeconds: \(String(describing: durationSeconds)), usedOriginal: \(String(describing: usedOriginal)))"
+  }
+}
+
 private class MessagesPigeonCodecReader: FlutterStandardReader {
   override func readValue(ofType type: UInt8) -> Any? {
     switch type {
     case 129:
+      let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
+      if let enumResultAsInt = enumResultAsInt {
+        return IosVideoCompressorEngine(rawValue: enumResultAsInt)
+      }
+      return nil
+    case 130:
       return CompressionConfig.fromList(self.readValue() as! [Any?])
+    case 131:
+      return VideoCompressionConfig.fromList(self.readValue() as! [Any?])
+    case 132:
+      return VideoCompressionResult.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
     }
@@ -247,8 +372,17 @@ private class MessagesPigeonCodecReader: FlutterStandardReader {
 
 private class MessagesPigeonCodecWriter: FlutterStandardWriter {
   override func writeValue(_ value: Any) {
-    if let value = value as? CompressionConfig {
+    if let value = value as? IosVideoCompressorEngine {
       super.writeByte(129)
+      super.writeValue(value.rawValue)
+    } else if let value = value as? CompressionConfig {
+      super.writeByte(130)
+      super.writeValue(value.toList())
+    } else if let value = value as? VideoCompressionConfig {
+      super.writeByte(131)
+      super.writeValue(value.toList())
+    } else if let value = value as? VideoCompressionResult {
+      super.writeByte(132)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -274,6 +408,8 @@ class MessagesPigeonCodec: FlutterStandardMessageCodec, @unchecked Sendable {
 /// Generated protocol from Pigeon that represents a handler of messages from Flutter.
 protocol CompressionGunPluginApi {
   func compressImage(config: CompressionConfig) async throws -> String?
+  func compressVideo(config: VideoCompressionConfig) async throws -> VideoCompressionResult
+  func cancelVideoCompression(taskId: String) throws
 }
 
 /// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
@@ -298,6 +434,74 @@ class CompressionGunPluginApiSetup {
       }
     } else {
       compressImageChannel.setMessageHandler(nil)
+    }
+    let compressVideoChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.compression_gun.CompressionGunPluginApi.compressVideo\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      compressVideoChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let configArg = args[0] as! VideoCompressionConfig
+        Task { @MainActor in
+          do {
+            let result = try await api.compressVideo(config: configArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      compressVideoChannel.setMessageHandler(nil)
+    }
+    let cancelVideoCompressionChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.compression_gun.CompressionGunPluginApi.cancelVideoCompression\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      cancelVideoCompressionChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let taskIdArg = args[0] as! String
+        do {
+          try api.cancelVideoCompression(taskId: taskIdArg)
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      cancelVideoCompressionChannel.setMessageHandler(nil)
+    }
+  }
+}
+
+/// Generated protocol from Pigeon that represents Flutter messages that can be called from Swift.
+protocol CompressionGunFlutterApiProtocol {
+  @MainActor func onVideoProgress(taskId taskIdArg: String, progress progressArg: Double) async throws
+}
+class CompressionGunFlutterApi: CompressionGunFlutterApiProtocol {
+  private let binaryMessenger: FlutterBinaryMessenger
+  private let messageChannelSuffix: String
+  init(binaryMessenger: FlutterBinaryMessenger, messageChannelSuffix: String = "") {
+    self.binaryMessenger = binaryMessenger
+    self.messageChannelSuffix = messageChannelSuffix.count > 0 ? ".\(messageChannelSuffix)" : ""
+  }
+  var codec: MessagesPigeonCodec {
+    return MessagesPigeonCodec.shared
+  }
+  @MainActor func onVideoProgress(taskId taskIdArg: String, progress progressArg: Double) async throws {
+    return try await withCheckedThrowingContinuation { continuation in
+      let channelName: String = "dev.flutter.pigeon.compression_gun.CompressionGunFlutterApi.onVideoProgress\(messageChannelSuffix)"
+      let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)
+      channel.sendMessage([taskIdArg, progressArg] as [Any?]) { response in
+        guard let listResponse = response as? [Any?] else {
+          continuation.resume(throwing: createConnectionError(withChannelName: channelName))
+          return
+        }
+        if listResponse.count > 1 {
+          let code: String = listResponse[0] as! String
+          let message: String? = nilOrValue(listResponse[1])
+          let details: String? = nilOrValue(listResponse[2])
+          continuation.resume(throwing: PigeonError(code: code, message: message, details: details))
+        } else {
+          continuation.resume()
+        }
+      }
     }
   }
 }

@@ -5,16 +5,20 @@
 Pod::Spec.new do |s|
   s.name             = 'compression_gun'
   s.version          = '0.0.1'
-  s.summary          = 'A new Flutter project.'
+  s.summary          = 'Fast native image and video compression plugin for Flutter.'
   s.description      = <<-DESC
-A new Flutter project.
+A Flutter plugin for fast native image compression and iOS video compression (AVFoundation + FFmpegKit options).
                        DESC
-  s.homepage         = 'http://example.com'
+  s.homepage         = 'https://github.com/ThakkarKeval/Compression-Gun'
   s.license          = { :file => '../LICENSE' }
-  s.author           = { 'Your Company' => 'email@example.com' }
+  s.author           = { 'Keval Thakkar' => 'kevalt.uniqual@gmail.com' }
   s.source           = { :path => '.' }
   s.source_files = 'compression_gun/Sources/compression_gun/**/*'
   s.dependency 'Flutter'
+  # Required for VideoCompressor (VideoToolbox) and VideoCompressorX264 (libx264).
+  # Note: Upstream arthenica/ffmpeg-kit binaries were retired in 2025; CocoaPods consumers
+  # may need to point 'ffmpeg-kit-ios-min-gpl' to a mirror or local podspec in their Podfile.
+  s.dependency 'ffmpeg-kit-ios-min-gpl'
   s.platform = :ios, '15.0'
 
   # Flutter.framework does not contain a i386 slice.

@@ -43,8 +43,54 @@ class CompressionConfig {
   });
 }
 
+enum IosVideoCompressorEngine {
+  avFoundationFast,
+  ffmpegVideoToolbox,
+  ffmpegX264,
+}
+
+class VideoCompressionConfig {
+  String path;
+  String? outputPath;
+  IosVideoCompressorEngine engine;
+  String? taskId;
+
+  VideoCompressionConfig({
+    required this.path,
+    this.outputPath,
+    this.engine = IosVideoCompressorEngine.avFoundationFast,
+    this.taskId,
+  });
+}
+
+class VideoCompressionResult {
+  String outputPath;
+  String encoder;
+  int? bitrate;
+  double durationSeconds;
+  bool usedOriginal;
+
+  VideoCompressionResult({
+    required this.outputPath,
+    required this.encoder,
+    this.bitrate,
+    required this.durationSeconds,
+    required this.usedOriginal,
+  });
+}
+
 @HostApi()
 abstract class CompressionGunPluginApi {
   @async
   String? compressImage(CompressionConfig config);
+
+  @async
+  VideoCompressionResult compressVideo(VideoCompressionConfig config);
+
+  void cancelVideoCompression(String taskId);
+}
+
+@FlutterApi()
+abstract class CompressionGunFlutterApi {
+  void onVideoProgress(String taskId, double progress);
 }

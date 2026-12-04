@@ -9,6 +9,19 @@
 G_BEGIN_DECLS
 
 /**
+ * CompressionGunIosVideoCompressorEngine:
+ * COMPRESSION_GUN_IOS_VIDEO_COMPRESSOR_ENGINE_AV_FOUNDATION_FAST:
+ * COMPRESSION_GUN_IOS_VIDEO_COMPRESSOR_ENGINE_FFMPEG_VIDEO_TOOLBOX:
+ * COMPRESSION_GUN_IOS_VIDEO_COMPRESSOR_ENGINE_FFMPEG_X264:
+ *
+ */
+typedef enum {
+  COMPRESSION_GUN_IOS_VIDEO_COMPRESSOR_ENGINE_AV_FOUNDATION_FAST = 0,
+  COMPRESSION_GUN_IOS_VIDEO_COMPRESSOR_ENGINE_FFMPEG_VIDEO_TOOLBOX = 1,
+  COMPRESSION_GUN_IOS_VIDEO_COMPRESSOR_ENGINE_FFMPEG_X264 = 2
+} CompressionGunIosVideoCompressorEngine;
+
+/**
  * CompressionGunCompressionConfig:
  *
  */
@@ -99,6 +112,199 @@ guint compression_gun_compression_config_hash(CompressionGunCompressionConfig* o
  */
 gchar* compression_gun_compression_config_to_string(CompressionGunCompressionConfig* object);
 
+/**
+ * CompressionGunVideoCompressionConfig:
+ *
+ */
+
+G_DECLARE_FINAL_TYPE(CompressionGunVideoCompressionConfig, compression_gun_video_compression_config, COMPRESSION_GUN, VIDEO_COMPRESSION_CONFIG, GObject)
+
+/**
+ * compression_gun_video_compression_config_new:
+ * path: field in this object.
+ * output_path: field in this object.
+ * engine: field in this object.
+ * task_id: field in this object.
+ *
+ * Creates a new #VideoCompressionConfig object.
+ *
+ * Returns: a new #CompressionGunVideoCompressionConfig
+ */
+CompressionGunVideoCompressionConfig* compression_gun_video_compression_config_new(const gchar* path, const gchar* output_path, CompressionGunIosVideoCompressorEngine engine, const gchar* task_id);
+
+/**
+ * compression_gun_video_compression_config_get_path
+ * @object: a #CompressionGunVideoCompressionConfig.
+ *
+ * Gets the value of the path field of @object.
+ *
+ * Returns: the field value.
+ */
+const gchar* compression_gun_video_compression_config_get_path(CompressionGunVideoCompressionConfig* object);
+
+/**
+ * compression_gun_video_compression_config_get_output_path
+ * @object: a #CompressionGunVideoCompressionConfig.
+ *
+ * Gets the value of the outputPath field of @object.
+ *
+ * Returns: the field value.
+ */
+const gchar* compression_gun_video_compression_config_get_output_path(CompressionGunVideoCompressionConfig* object);
+
+/**
+ * compression_gun_video_compression_config_get_engine
+ * @object: a #CompressionGunVideoCompressionConfig.
+ *
+ * Gets the value of the engine field of @object.
+ *
+ * Returns: the field value.
+ */
+CompressionGunIosVideoCompressorEngine compression_gun_video_compression_config_get_engine(CompressionGunVideoCompressionConfig* object);
+
+/**
+ * compression_gun_video_compression_config_get_task_id
+ * @object: a #CompressionGunVideoCompressionConfig.
+ *
+ * Gets the value of the taskId field of @object.
+ *
+ * Returns: the field value.
+ */
+const gchar* compression_gun_video_compression_config_get_task_id(CompressionGunVideoCompressionConfig* object);
+
+/**
+ * compression_gun_video_compression_config_equals:
+ * @a: a #CompressionGunVideoCompressionConfig.
+ * @b: another #CompressionGunVideoCompressionConfig.
+ *
+ * Checks if two #CompressionGunVideoCompressionConfig objects are equal.
+ *
+ * Returns: TRUE if @a and @b are equal.
+ */
+gboolean compression_gun_video_compression_config_equals(CompressionGunVideoCompressionConfig* a, CompressionGunVideoCompressionConfig* b);
+
+/**
+ * compression_gun_video_compression_config_hash:
+ * @object: a #CompressionGunVideoCompressionConfig.
+ *
+ * Calculates a hash code for a #CompressionGunVideoCompressionConfig object.
+ *
+ * Returns: the hash code.
+ */
+guint compression_gun_video_compression_config_hash(CompressionGunVideoCompressionConfig* object);
+
+/**
+ * compression_gun_video_compression_config_to_string:
+ * @object: a #CompressionGunVideoCompressionConfig.
+ *
+ * Returns a string representation of a #CompressionGunVideoCompressionConfig object.
+ *
+ * Returns: (transfer full): a new string, free with g_free().
+ */
+gchar* compression_gun_video_compression_config_to_string(CompressionGunVideoCompressionConfig* object);
+
+/**
+ * CompressionGunVideoCompressionResult:
+ *
+ */
+
+G_DECLARE_FINAL_TYPE(CompressionGunVideoCompressionResult, compression_gun_video_compression_result, COMPRESSION_GUN, VIDEO_COMPRESSION_RESULT, GObject)
+
+/**
+ * compression_gun_video_compression_result_new:
+ * output_path: field in this object.
+ * encoder: field in this object.
+ * bitrate: field in this object.
+ * duration_seconds: field in this object.
+ * used_original: field in this object.
+ *
+ * Creates a new #VideoCompressionResult object.
+ *
+ * Returns: a new #CompressionGunVideoCompressionResult
+ */
+CompressionGunVideoCompressionResult* compression_gun_video_compression_result_new(const gchar* output_path, const gchar* encoder, int64_t* bitrate, double duration_seconds, gboolean used_original);
+
+/**
+ * compression_gun_video_compression_result_get_output_path
+ * @object: a #CompressionGunVideoCompressionResult.
+ *
+ * Gets the value of the outputPath field of @object.
+ *
+ * Returns: the field value.
+ */
+const gchar* compression_gun_video_compression_result_get_output_path(CompressionGunVideoCompressionResult* object);
+
+/**
+ * compression_gun_video_compression_result_get_encoder
+ * @object: a #CompressionGunVideoCompressionResult.
+ *
+ * Gets the value of the encoder field of @object.
+ *
+ * Returns: the field value.
+ */
+const gchar* compression_gun_video_compression_result_get_encoder(CompressionGunVideoCompressionResult* object);
+
+/**
+ * compression_gun_video_compression_result_get_bitrate
+ * @object: a #CompressionGunVideoCompressionResult.
+ *
+ * Gets the value of the bitrate field of @object.
+ *
+ * Returns: the field value.
+ */
+int64_t* compression_gun_video_compression_result_get_bitrate(CompressionGunVideoCompressionResult* object);
+
+/**
+ * compression_gun_video_compression_result_get_duration_seconds
+ * @object: a #CompressionGunVideoCompressionResult.
+ *
+ * Gets the value of the durationSeconds field of @object.
+ *
+ * Returns: the field value.
+ */
+double compression_gun_video_compression_result_get_duration_seconds(CompressionGunVideoCompressionResult* object);
+
+/**
+ * compression_gun_video_compression_result_get_used_original
+ * @object: a #CompressionGunVideoCompressionResult.
+ *
+ * Gets the value of the usedOriginal field of @object.
+ *
+ * Returns: the field value.
+ */
+gboolean compression_gun_video_compression_result_get_used_original(CompressionGunVideoCompressionResult* object);
+
+/**
+ * compression_gun_video_compression_result_equals:
+ * @a: a #CompressionGunVideoCompressionResult.
+ * @b: another #CompressionGunVideoCompressionResult.
+ *
+ * Checks if two #CompressionGunVideoCompressionResult objects are equal.
+ *
+ * Returns: TRUE if @a and @b are equal.
+ */
+gboolean compression_gun_video_compression_result_equals(CompressionGunVideoCompressionResult* a, CompressionGunVideoCompressionResult* b);
+
+/**
+ * compression_gun_video_compression_result_hash:
+ * @object: a #CompressionGunVideoCompressionResult.
+ *
+ * Calculates a hash code for a #CompressionGunVideoCompressionResult object.
+ *
+ * Returns: the hash code.
+ */
+guint compression_gun_video_compression_result_hash(CompressionGunVideoCompressionResult* object);
+
+/**
+ * compression_gun_video_compression_result_to_string:
+ * @object: a #CompressionGunVideoCompressionResult.
+ *
+ * Returns a string representation of a #CompressionGunVideoCompressionResult object.
+ *
+ * Returns: (transfer full): a new string, free with g_free().
+ */
+gchar* compression_gun_video_compression_result_to_string(CompressionGunVideoCompressionResult* object);
+
 G_DECLARE_FINAL_TYPE(CompressionGunMessageCodec, compression_gun_message_codec, COMPRESSION_GUN, MESSAGE_CODEC, FlStandardMessageCodec)
 
 /**
@@ -108,11 +314,37 @@ G_DECLARE_FINAL_TYPE(CompressionGunMessageCodec, compression_gun_message_codec, 
  * They are used in the codec to encode and decode custom types.
  * They may be used in custom object creation functions to identify the type.
  */
+extern const int compression_gun_ios_video_compressor_engine_type_id;
 extern const int compression_gun_compression_config_type_id;
+extern const int compression_gun_video_compression_config_type_id;
+extern const int compression_gun_video_compression_result_type_id;
 
 G_DECLARE_FINAL_TYPE(CompressionGunCompressionGunPluginApi, compression_gun_compression_gun_plugin_api, COMPRESSION_GUN, COMPRESSION_GUN_PLUGIN_API, GObject)
 
 G_DECLARE_FINAL_TYPE(CompressionGunCompressionGunPluginApiResponseHandle, compression_gun_compression_gun_plugin_api_response_handle, COMPRESSION_GUN, COMPRESSION_GUN_PLUGIN_API_RESPONSE_HANDLE, GObject)
+
+G_DECLARE_FINAL_TYPE(CompressionGunCompressionGunPluginApiCancelVideoCompressionResponse, compression_gun_compression_gun_plugin_api_cancel_video_compression_response, COMPRESSION_GUN, COMPRESSION_GUN_PLUGIN_API_CANCEL_VIDEO_COMPRESSION_RESPONSE, GObject)
+
+/**
+ * compression_gun_compression_gun_plugin_api_cancel_video_compression_response_new:
+ *
+ * Creates a new response to CompressionGunPluginApi.cancelVideoCompression.
+ *
+ * Returns: a new #CompressionGunCompressionGunPluginApiCancelVideoCompressionResponse
+ */
+CompressionGunCompressionGunPluginApiCancelVideoCompressionResponse* compression_gun_compression_gun_plugin_api_cancel_video_compression_response_new();
+
+/**
+ * compression_gun_compression_gun_plugin_api_cancel_video_compression_response_new_error:
+ * @code: error code.
+ * @message: error message.
+ * @details: (allow-none): error details or %NULL.
+ *
+ * Creates a new error response to CompressionGunPluginApi.cancelVideoCompression.
+ *
+ * Returns: a new #CompressionGunCompressionGunPluginApiCancelVideoCompressionResponse
+ */
+CompressionGunCompressionGunPluginApiCancelVideoCompressionResponse* compression_gun_compression_gun_plugin_api_cancel_video_compression_response_new_error(const gchar* code, const gchar* message, FlValue* details);
 
 /**
  * CompressionGunCompressionGunPluginApiVTable:
@@ -121,6 +353,8 @@ G_DECLARE_FINAL_TYPE(CompressionGunCompressionGunPluginApiResponseHandle, compre
  */
 typedef struct {
   void (*compress_image)(CompressionGunCompressionConfig* config, CompressionGunCompressionGunPluginApiResponseHandle* response_handle, gpointer user_data);
+  void (*compress_video)(CompressionGunVideoCompressionConfig* config, CompressionGunCompressionGunPluginApiResponseHandle* response_handle, gpointer user_data);
+  CompressionGunCompressionGunPluginApiCancelVideoCompressionResponse* (*cancel_video_compression)(const gchar* task_id, gpointer user_data);
 } CompressionGunCompressionGunPluginApiVTable;
 
 /**
@@ -165,6 +399,110 @@ void compression_gun_compression_gun_plugin_api_respond_compress_image(Compressi
  * Responds with an error to CompressionGunPluginApi.compressImage. 
  */
 void compression_gun_compression_gun_plugin_api_respond_error_compress_image(CompressionGunCompressionGunPluginApiResponseHandle* response_handle, const gchar* code, const gchar* message, FlValue* details);
+
+/**
+ * compression_gun_compression_gun_plugin_api_respond_compress_video:
+ * @response_handle: a #CompressionGunCompressionGunPluginApiResponseHandle.
+ * @return_value: location to write the value returned by this method.
+ *
+ * Responds to CompressionGunPluginApi.compressVideo. 
+ */
+void compression_gun_compression_gun_plugin_api_respond_compress_video(CompressionGunCompressionGunPluginApiResponseHandle* response_handle, CompressionGunVideoCompressionResult* return_value);
+
+/**
+ * compression_gun_compression_gun_plugin_api_respond_error_compress_video:
+ * @response_handle: a #CompressionGunCompressionGunPluginApiResponseHandle.
+ * @code: error code.
+ * @message: error message.
+ * @details: (allow-none): error details or %NULL.
+ *
+ * Responds with an error to CompressionGunPluginApi.compressVideo. 
+ */
+void compression_gun_compression_gun_plugin_api_respond_error_compress_video(CompressionGunCompressionGunPluginApiResponseHandle* response_handle, const gchar* code, const gchar* message, FlValue* details);
+
+G_DECLARE_FINAL_TYPE(CompressionGunCompressionGunFlutterApiOnVideoProgressResponse, compression_gun_compression_gun_flutter_api_on_video_progress_response, COMPRESSION_GUN, COMPRESSION_GUN_FLUTTER_API_ON_VIDEO_PROGRESS_RESPONSE, GObject)
+
+/**
+ * compression_gun_compression_gun_flutter_api_on_video_progress_response_is_error:
+ * @response: a #CompressionGunCompressionGunFlutterApiOnVideoProgressResponse.
+ *
+ * Checks if a response to CompressionGunFlutterApi.onVideoProgress is an error.
+ *
+ * Returns: a %TRUE if this response is an error.
+ */
+gboolean compression_gun_compression_gun_flutter_api_on_video_progress_response_is_error(CompressionGunCompressionGunFlutterApiOnVideoProgressResponse* response);
+
+/**
+ * compression_gun_compression_gun_flutter_api_on_video_progress_response_get_error_code:
+ * @response: a #CompressionGunCompressionGunFlutterApiOnVideoProgressResponse.
+ *
+ * Get the error code for this response.
+ *
+ * Returns: an error code or %NULL if not an error.
+ */
+const gchar* compression_gun_compression_gun_flutter_api_on_video_progress_response_get_error_code(CompressionGunCompressionGunFlutterApiOnVideoProgressResponse* response);
+
+/**
+ * compression_gun_compression_gun_flutter_api_on_video_progress_response_get_error_message:
+ * @response: a #CompressionGunCompressionGunFlutterApiOnVideoProgressResponse.
+ *
+ * Get the error message for this response.
+ *
+ * Returns: an error message.
+ */
+const gchar* compression_gun_compression_gun_flutter_api_on_video_progress_response_get_error_message(CompressionGunCompressionGunFlutterApiOnVideoProgressResponse* response);
+
+/**
+ * compression_gun_compression_gun_flutter_api_on_video_progress_response_get_error_details:
+ * @response: a #CompressionGunCompressionGunFlutterApiOnVideoProgressResponse.
+ *
+ * Get the error details for this response.
+ *
+ * Returns: (allow-none): an error details or %NULL.
+ */
+FlValue* compression_gun_compression_gun_flutter_api_on_video_progress_response_get_error_details(CompressionGunCompressionGunFlutterApiOnVideoProgressResponse* response);
+
+/**
+ * CompressionGunCompressionGunFlutterApi:
+ *
+ */
+
+G_DECLARE_FINAL_TYPE(CompressionGunCompressionGunFlutterApi, compression_gun_compression_gun_flutter_api, COMPRESSION_GUN, COMPRESSION_GUN_FLUTTER_API, GObject)
+
+/**
+ * compression_gun_compression_gun_flutter_api_new:
+ * @messenger: an #FlBinaryMessenger.
+ * @suffix: (allow-none): a suffix to add to the API or %NULL for none.
+ *
+ * Creates a new object to access the CompressionGunFlutterApi API.
+ *
+ * Returns: a new #CompressionGunCompressionGunFlutterApi
+ */
+CompressionGunCompressionGunFlutterApi* compression_gun_compression_gun_flutter_api_new(FlBinaryMessenger* messenger, const gchar* suffix);
+
+/**
+ * compression_gun_compression_gun_flutter_api_on_video_progress:
+ * @api: a #CompressionGunCompressionGunFlutterApi.
+ * @task_id: parameter for this method.
+ * @progress: parameter for this method.
+ * @cancellable: (allow-none): a #GCancellable or %NULL.
+ * @callback: (scope async): (allow-none): a #GAsyncReadyCallback to call when the call is complete or %NULL to ignore the response.
+ * @user_data: (closure): user data to pass to @callback.
+ *
+ */
+void compression_gun_compression_gun_flutter_api_on_video_progress(CompressionGunCompressionGunFlutterApi* api, const gchar* task_id, double progress, GCancellable* cancellable, GAsyncReadyCallback callback, gpointer user_data);
+
+/**
+ * compression_gun_compression_gun_flutter_api_on_video_progress_finish:
+ * @api: a #CompressionGunCompressionGunFlutterApi.
+ * @result: a #GAsyncResult.
+ * @error: (allow-none): #GError location to store the error occurring, or %NULL to ignore.
+ *
+ * Completes a compression_gun_compression_gun_flutter_api_on_video_progress() call.
+ *
+ * Returns: a #CompressionGunCompressionGunFlutterApiOnVideoProgressResponse or %NULL on error.
+ */
+CompressionGunCompressionGunFlutterApiOnVideoProgressResponse* compression_gun_compression_gun_flutter_api_on_video_progress_finish(CompressionGunCompressionGunFlutterApi* api, GAsyncResult* result, GError** error);
 
 G_END_DECLS
 

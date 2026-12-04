@@ -6,6 +6,7 @@ void main() {
   testWidgets('Verify example widget renders', (WidgetTester tester) async {
     await tester.pumpWidget(const MyApp());
 
-    expect(find.text('Compression Gun Plugin Example'), findsOneWidget);
+    expect(find.text('Compression Gun Example'), findsOneWidget);
+    expect(find.text('Generate & Compress Sample Image'), findsOneWidget);
   });
 }
