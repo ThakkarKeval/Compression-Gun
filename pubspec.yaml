@@ -1,5 +1,5 @@
 name: compression_gun
-description: "A Flutter plugin for fast native image compression on Android, iOS, and macOS with configurable quality and max dimensions."
+description: "A Flutter plugin for fast native image compression (Android, iOS, macOS) and iOS video compression with AVFoundation and VideoToolbox."
 version: 0.0.1
 repository: https://github.com/ThakkarKeval/Compression-Gun
 issue_tracker: https://github.com/ThakkarKeval/Compression-Gun/issues

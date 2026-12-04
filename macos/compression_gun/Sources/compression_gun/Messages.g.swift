@@ -188,12 +188,6 @@ private func nilOrValue<T>(_ value: Any?) -> T? {
 }
 
 
-enum IosVideoCompressorEngine: Int, CaseIterable {
-  case avFoundationFast = 0
-  case ffmpegVideoToolbox = 1
-  case ffmpegX264 = 2
-}
-
 /// Generated class from Pigeon that represents data sent in messages.
 struct CompressionConfig: Hashable, CustomStringConvertible {
   var path: String
@@ -248,7 +242,6 @@ struct CompressionConfig: Hashable, CustomStringConvertible {
 struct VideoCompressionConfig: Hashable, CustomStringConvertible {
   var path: String
   var outputPath: String? = nil
-  var engine: IosVideoCompressorEngine
   var taskId: String? = nil
 
 
@@ -256,13 +249,11 @@ struct VideoCompressionConfig: Hashable, CustomStringConvertible {
   static func fromList(_ pigeonVar_list: [Any?]) -> VideoCompressionConfig? {
     let path = pigeonVar_list[0] as! String
     let outputPath: String? = nilOrValue(pigeonVar_list[1])
-    let engine = pigeonVar_list[2] as! IosVideoCompressorEngine
-    let taskId: String? = nilOrValue(pigeonVar_list[3])
+    let taskId: String? = nilOrValue(pigeonVar_list[2])
 
     return VideoCompressionConfig(
       path: path,
       outputPath: outputPath,
-      engine: engine,
       taskId: taskId
     )
   }
@@ -270,7 +261,6 @@ struct VideoCompressionConfig: Hashable, CustomStringConvertible {
     return [
       path,
       outputPath,
-      engine,
       taskId,
     ]
   }
@@ -278,19 +268,18 @@ struct VideoCompressionConfig: Hashable, CustomStringConvertible {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return MessagesPigeonInternal.deepEquals(lhs.path, rhs.path) && MessagesPigeonInternal.deepEquals(lhs.outputPath, rhs.outputPath) && MessagesPigeonInternal.deepEquals(lhs.engine, rhs.engine) && MessagesPigeonInternal.deepEquals(lhs.taskId, rhs.taskId)
+    return MessagesPigeonInternal.deepEquals(lhs.path, rhs.path) && MessagesPigeonInternal.deepEquals(lhs.outputPath, rhs.outputPath) && MessagesPigeonInternal.deepEquals(lhs.taskId, rhs.taskId)
   }
 
   func hash(into hasher: inout Hasher) {
     hasher.combine("VideoCompressionConfig")
     MessagesPigeonInternal.deepHash(value: path, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: outputPath, hasher: &hasher)
-    MessagesPigeonInternal.deepHash(value: engine, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: taskId, hasher: &hasher)
   }
 
   public var description: String {
-    return "VideoCompressionConfig(path: \(String(describing: path)), outputPath: \(String(describing: outputPath)), engine: \(String(describing: engine)), taskId: \(String(describing: taskId)))"
+    return "VideoCompressionConfig(path: \(String(describing: path)), outputPath: \(String(describing: outputPath)), taskId: \(String(describing: taskId)))"
   }
 }
 
@@ -298,7 +287,6 @@ struct VideoCompressionConfig: Hashable, CustomStringConvertible {
 struct VideoCompressionResult: Hashable, CustomStringConvertible {
   var outputPath: String
   var encoder: String
-  var bitrate: Int64? = nil
   var durationSeconds: Double
   var usedOriginal: Bool
 
@@ -307,14 +295,12 @@ struct VideoCompressionResult: Hashable, CustomStringConvertible {
   static func fromList(_ pigeonVar_list: [Any?]) -> VideoCompressionResult? {
     let outputPath = pigeonVar_list[0] as! String
     let encoder = pigeonVar_list[1] as! String
-    let bitrate: Int64? = nilOrValue(pigeonVar_list[2])
-    let durationSeconds = pigeonVar_list[3] as! Double
-    let usedOriginal = pigeonVar_list[4] as! Bool
+    let durationSeconds = pigeonVar_list[2] as! Double
+    let usedOriginal = pigeonVar_list[3] as! Bool
 
     return VideoCompressionResult(
       outputPath: outputPath,
       encoder: encoder,
-      bitrate: bitrate,
       durationSeconds: durationSeconds,
       usedOriginal: usedOriginal
     )
@@ -323,7 +309,6 @@ struct VideoCompressionResult: Hashable, CustomStringConvertible {
     return [
       outputPath,
       encoder,
-      bitrate,
       durationSeconds,
       usedOriginal,
     ]
@@ -332,20 +317,19 @@ struct VideoCompressionResult: Hashable, CustomStringConvertible {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return MessagesPigeonInternal.deepEquals(lhs.outputPath, rhs.outputPath) && MessagesPigeonInternal.deepEquals(lhs.encoder, rhs.encoder) && MessagesPigeonInternal.deepEquals(lhs.bitrate, rhs.bitrate) && MessagesPigeonInternal.deepEquals(lhs.durationSeconds, rhs.durationSeconds) && MessagesPigeonInternal.deepEquals(lhs.usedOriginal, rhs.usedOriginal)
+    return MessagesPigeonInternal.deepEquals(lhs.outputPath, rhs.outputPath) && MessagesPigeonInternal.deepEquals(lhs.encoder, rhs.encoder) && MessagesPigeonInternal.deepEquals(lhs.durationSeconds, rhs.durationSeconds) && MessagesPigeonInternal.deepEquals(lhs.usedOriginal, rhs.usedOriginal)
   }
 
   func hash(into hasher: inout Hasher) {
     hasher.combine("VideoCompressionResult")
     MessagesPigeonInternal.deepHash(value: outputPath, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: encoder, hasher: &hasher)
-    MessagesPigeonInternal.deepHash(value: bitrate, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: durationSeconds, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: usedOriginal, hasher: &hasher)
   }
 
   public var description: String {
-    return "VideoCompressionResult(outputPath: \(String(describing: outputPath)), encoder: \(String(describing: encoder)), bitrate: \(String(describing: bitrate)), durationSeconds: \(String(describing: durationSeconds)), usedOriginal: \(String(describing: usedOriginal)))"
+    return "VideoCompressionResult(outputPath: \(String(describing: outputPath)), encoder: \(String(describing: encoder)), durationSeconds: \(String(describing: durationSeconds)), usedOriginal: \(String(describing: usedOriginal)))"
   }
 }
 
@@ -353,16 +337,10 @@ private class MessagesPigeonCodecReader: FlutterStandardReader {
   override func readValue(ofType type: UInt8) -> Any? {
     switch type {
     case 129:
-      let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
-      if let enumResultAsInt = enumResultAsInt {
-        return IosVideoCompressorEngine(rawValue: enumResultAsInt)
-      }
-      return nil
-    case 130:
       return CompressionConfig.fromList(self.readValue() as! [Any?])
-    case 131:
+    case 130:
       return VideoCompressionConfig.fromList(self.readValue() as! [Any?])
-    case 132:
+    case 131:
       return VideoCompressionResult.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
@@ -372,17 +350,14 @@ private class MessagesPigeonCodecReader: FlutterStandardReader {
 
 private class MessagesPigeonCodecWriter: FlutterStandardWriter {
   override func writeValue(_ value: Any) {
-    if let value = value as? IosVideoCompressorEngine {
+    if let value = value as? CompressionConfig {
       super.writeByte(129)
-      super.writeValue(value.rawValue)
-    } else if let value = value as? CompressionConfig {
-      super.writeByte(130)
       super.writeValue(value.toList())
     } else if let value = value as? VideoCompressionConfig {
-      super.writeByte(131)
+      super.writeByte(130)
       super.writeValue(value.toList())
     } else if let value = value as? VideoCompressionResult {
-      super.writeByte(132)
+      super.writeByte(131)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)

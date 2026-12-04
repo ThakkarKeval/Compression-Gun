@@ -43,22 +43,14 @@ class CompressionConfig {
   });
 }
 
-enum IosVideoCompressorEngine {
-  avFoundationFast,
-  ffmpegVideoToolbox,
-  ffmpegX264,
-}
-
 class VideoCompressionConfig {
   String path;
   String? outputPath;
-  IosVideoCompressorEngine engine;
   String? taskId;
 
   VideoCompressionConfig({
     required this.path,
     this.outputPath,
-    this.engine = IosVideoCompressorEngine.avFoundationFast,
     this.taskId,
   });
 }
@@ -66,14 +58,12 @@ class VideoCompressionConfig {
 class VideoCompressionResult {
   String outputPath;
   String encoder;
-  int? bitrate;
   double durationSeconds;
   bool usedOriginal;
 
   VideoCompressionResult({
     required this.outputPath,
     required this.encoder,
-    this.bitrate,
     required this.durationSeconds,
     required this.usedOriginal,
   });

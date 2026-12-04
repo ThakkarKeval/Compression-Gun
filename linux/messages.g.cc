@@ -457,7 +457,6 @@ struct _CompressionGunVideoCompressionConfig {
 
   gchar* path;
   gchar* output_path;
-  CompressionGunIosVideoCompressorEngine engine;
   gchar* task_id;
 };
 
@@ -478,7 +477,7 @@ static void compression_gun_video_compression_config_class_init(CompressionGunVi
   G_OBJECT_CLASS(klass)->dispose = compression_gun_video_compression_config_dispose;
 }
 
-CompressionGunVideoCompressionConfig* compression_gun_video_compression_config_new(const gchar* path, const gchar* output_path, CompressionGunIosVideoCompressorEngine engine, const gchar* task_id) {
+CompressionGunVideoCompressionConfig* compression_gun_video_compression_config_new(const gchar* path, const gchar* output_path, const gchar* task_id) {
   CompressionGunVideoCompressionConfig* self = COMPRESSION_GUN_VIDEO_COMPRESSION_CONFIG(g_object_new(compression_gun_video_compression_config_get_type(), nullptr));
   self->path = g_strdup(path);
   if (output_path != nullptr) {
@@ -487,7 +486,6 @@ CompressionGunVideoCompressionConfig* compression_gun_video_compression_config_n
   else {
     self->output_path = nullptr;
   }
-  self->engine = engine;
   if (task_id != nullptr) {
     self->task_id = g_strdup(task_id);
   }
@@ -507,11 +505,6 @@ const gchar* compression_gun_video_compression_config_get_output_path(Compressio
   return self->output_path;
 }
 
-CompressionGunIosVideoCompressorEngine compression_gun_video_compression_config_get_engine(CompressionGunVideoCompressionConfig* self) {
-  g_return_val_if_fail(COMPRESSION_GUN_IS_VIDEO_COMPRESSION_CONFIG(self), static_cast<CompressionGunIosVideoCompressorEngine>(0));
-  return self->engine;
-}
-
 const gchar* compression_gun_video_compression_config_get_task_id(CompressionGunVideoCompressionConfig* self) {
   g_return_val_if_fail(COMPRESSION_GUN_IS_VIDEO_COMPRESSION_CONFIG(self), nullptr);
   return self->task_id;
@@ -521,7 +514,6 @@ static FlValue* compression_gun_video_compression_config_to_list(CompressionGunV
   FlValue* values = fl_value_new_list();
   fl_value_append_take(values, fl_value_new_string(self->path));
   fl_value_append_take(values, self->output_path != nullptr ? fl_value_new_string(self->output_path) : fl_value_new_null());
-  fl_value_append_take(values, fl_value_new_custom(compression_gun_ios_video_compressor_engine_type_id, fl_value_new_int(self->engine), (GDestroyNotify)fl_value_unref));
   fl_value_append_take(values, self->task_id != nullptr ? fl_value_new_string(self->task_id) : fl_value_new_null());
   return values;
 }
@@ -535,13 +527,11 @@ static CompressionGunVideoCompressionConfig* compression_gun_video_compression_c
     output_path = fl_value_get_string(value1);
   }
   FlValue* value2 = fl_value_get_list_value(values, 2);
-  CompressionGunIosVideoCompressorEngine engine = static_cast<CompressionGunIosVideoCompressorEngine>(fl_value_get_int(reinterpret_cast<FlValue*>(const_cast<gpointer>(fl_value_get_custom_value(value2)))));
-  FlValue* value3 = fl_value_get_list_value(values, 3);
   const gchar* task_id = nullptr;
-  if (fl_value_get_type(value3) != FL_VALUE_TYPE_NULL) {
-    task_id = fl_value_get_string(value3);
+  if (fl_value_get_type(value2) != FL_VALUE_TYPE_NULL) {
+    task_id = fl_value_get_string(value2);
   }
-  return compression_gun_video_compression_config_new(path, output_path, engine, task_id);
+  return compression_gun_video_compression_config_new(path, output_path, task_id);
 }
 
 gboolean compression_gun_video_compression_config_equals(CompressionGunVideoCompressionConfig* a, CompressionGunVideoCompressionConfig* b) {
@@ -557,9 +547,6 @@ gboolean compression_gun_video_compression_config_equals(CompressionGunVideoComp
   if (g_strcmp0(a->output_path, b->output_path) != 0) {
     return FALSE;
   }
-  if (a->engine != b->engine) {
-    return FALSE;
-  }
   if (g_strcmp0(a->task_id, b->task_id) != 0) {
     return FALSE;
   }
@@ -571,7 +558,6 @@ guint compression_gun_video_compression_config_hash(CompressionGunVideoCompressi
   guint result = 0;
   result = result * 31 + (self->path != nullptr ? g_str_hash(self->path) : 0);
   result = result * 31 + (self->output_path != nullptr ? g_str_hash(self->output_path) : 0);
-  result = result * 31 + static_cast<guint>(self->engine);
   result = result * 31 + (self->task_id != nullptr ? g_str_hash(self->task_id) : 0);
   return result;
 }
@@ -593,8 +579,6 @@ gchar* compression_gun_video_compression_config_to_string(CompressionGunVideoCom
   else {
     g_string_append(str, "null");
   }
-  g_string_append(str, ", engine: ");
-  g_string_append_printf(str, "%d", static_cast<int>(self->engine));
   g_string_append(str, ", task_id: ");
   if (self->task_id != nullptr) {
     g_string_append_printf(str, "\"%s\"", self->task_id);
@@ -611,7 +595,6 @@ struct _CompressionGunVideoCompressionResult {
 
   gchar* output_path;
   gchar* encoder;
-  int64_t* bitrate;
   double duration_seconds;
   gboolean used_original;
 };
@@ -622,7 +605,6 @@ static void compression_gun_video_compression_result_dispose(GObject* object) {
   CompressionGunVideoCompressionResult* self = COMPRESSION_GUN_VIDEO_COMPRESSION_RESULT(object);
   g_clear_pointer(&self->output_path, g_free);
   g_clear_pointer(&self->encoder, g_free);
-  g_clear_pointer(&self->bitrate, g_free);
   G_OBJECT_CLASS(compression_gun_video_compression_result_parent_class)->dispose(object);
 }
 
@@ -633,17 +615,10 @@ static void compression_gun_video_compression_result_class_init(CompressionGunVi
   G_OBJECT_CLASS(klass)->dispose = compression_gun_video_compression_result_dispose;
 }
 
-CompressionGunVideoCompressionResult* compression_gun_video_compression_result_new(const gchar* output_path, const gchar* encoder, int64_t* bitrate, double duration_seconds, gboolean used_original) {
+CompressionGunVideoCompressionResult* compression_gun_video_compression_result_new(const gchar* output_path, const gchar* encoder, double duration_seconds, gboolean used_original) {
   CompressionGunVideoCompressionResult* self = COMPRESSION_GUN_VIDEO_COMPRESSION_RESULT(g_object_new(compression_gun_video_compression_result_get_type(), nullptr));
   self->output_path = g_strdup(output_path);
   self->encoder = g_strdup(encoder);
-  if (bitrate != nullptr) {
-    self->bitrate = static_cast<int64_t*>(malloc(sizeof(int64_t)));
-    *self->bitrate = *bitrate;
-  }
-  else {
-    self->bitrate = nullptr;
-  }
   self->duration_seconds = duration_seconds;
   self->used_original = used_original;
   return self;
@@ -657,11 +632,6 @@ const gchar* compression_gun_video_compression_result_get_output_path(Compressio
 const gchar* compression_gun_video_compression_result_get_encoder(CompressionGunVideoCompressionResult* self) {
   g_return_val_if_fail(COMPRESSION_GUN_IS_VIDEO_COMPRESSION_RESULT(self), nullptr);
   return self->encoder;
-}
-
-int64_t* compression_gun_video_compression_result_get_bitrate(CompressionGunVideoCompressionResult* self) {
-  g_return_val_if_fail(COMPRESSION_GUN_IS_VIDEO_COMPRESSION_RESULT(self), nullptr);
-  return self->bitrate;
 }
 
 double compression_gun_video_compression_result_get_duration_seconds(CompressionGunVideoCompressionResult* self) {
@@ -678,7 +648,6 @@ static FlValue* compression_gun_video_compression_result_to_list(CompressionGunV
   FlValue* values = fl_value_new_list();
   fl_value_append_take(values, fl_value_new_string(self->output_path));
   fl_value_append_take(values, fl_value_new_string(self->encoder));
-  fl_value_append_take(values, self->bitrate != nullptr ? fl_value_new_int(*self->bitrate) : fl_value_new_null());
   fl_value_append_take(values, fl_value_new_float(self->duration_seconds));
   fl_value_append_take(values, fl_value_new_bool(self->used_original));
   return values;
@@ -690,17 +659,10 @@ static CompressionGunVideoCompressionResult* compression_gun_video_compression_r
   FlValue* value1 = fl_value_get_list_value(values, 1);
   const gchar* encoder = fl_value_get_string(value1);
   FlValue* value2 = fl_value_get_list_value(values, 2);
-  int64_t* bitrate = nullptr;
-  int64_t bitrate_value;
-  if (fl_value_get_type(value2) != FL_VALUE_TYPE_NULL) {
-    bitrate_value = fl_value_get_int(value2);
-    bitrate = &bitrate_value;
-  }
+  double duration_seconds = fl_value_get_float(value2);
   FlValue* value3 = fl_value_get_list_value(values, 3);
-  double duration_seconds = fl_value_get_float(value3);
-  FlValue* value4 = fl_value_get_list_value(values, 4);
-  gboolean used_original = fl_value_get_bool(value4);
-  return compression_gun_video_compression_result_new(output_path, encoder, bitrate, duration_seconds, used_original);
+  gboolean used_original = fl_value_get_bool(value3);
+  return compression_gun_video_compression_result_new(output_path, encoder, duration_seconds, used_original);
 }
 
 gboolean compression_gun_video_compression_result_equals(CompressionGunVideoCompressionResult* a, CompressionGunVideoCompressionResult* b) {
@@ -714,12 +676,6 @@ gboolean compression_gun_video_compression_result_equals(CompressionGunVideoComp
     return FALSE;
   }
   if (g_strcmp0(a->encoder, b->encoder) != 0) {
-    return FALSE;
-  }
-  if ((a->bitrate == nullptr) != (b->bitrate == nullptr)) {
-    return FALSE;
-  }
-  if (a->bitrate != nullptr && *a->bitrate != *b->bitrate) {
     return FALSE;
   }
   if (!flpigeon_equals_double(a->duration_seconds, b->duration_seconds)) {
@@ -736,7 +692,6 @@ guint compression_gun_video_compression_result_hash(CompressionGunVideoCompressi
   guint result = 0;
   result = result * 31 + (self->output_path != nullptr ? g_str_hash(self->output_path) : 0);
   result = result * 31 + (self->encoder != nullptr ? g_str_hash(self->encoder) : 0);
-  result = result * 31 + (self->bitrate != nullptr ? static_cast<guint>(*self->bitrate) : 0);
   result = result * 31 + flpigeon_hash_double(self->duration_seconds);
   result = result * 31 + static_cast<guint>(self->used_original);
   return result;
@@ -759,13 +714,6 @@ gchar* compression_gun_video_compression_result_to_string(CompressionGunVideoCom
   else {
     g_string_append(str, "null");
   }
-  g_string_append(str, ", bitrate: ");
-  if (self->bitrate != nullptr) {
-    g_string_append_printf(str, "%" G_GINT64_FORMAT, *self->bitrate);
-  }
-  else {
-    g_string_append(str, "null");
-  }
   g_string_append(str, ", duration_seconds: ");
   g_string_append_printf(str, "%g", self->duration_seconds);
   g_string_append(str, ", used_original: ");
@@ -781,16 +729,9 @@ struct _CompressionGunMessageCodec {
 
 G_DEFINE_TYPE(CompressionGunMessageCodec, compression_gun_message_codec, fl_standard_message_codec_get_type())
 
-const int compression_gun_ios_video_compressor_engine_type_id = 129;
-const int compression_gun_compression_config_type_id = 130;
-const int compression_gun_video_compression_config_type_id = 131;
-const int compression_gun_video_compression_result_type_id = 132;
-
-static gboolean compression_gun_message_codec_write_compression_gun_ios_video_compressor_engine(FlStandardMessageCodec* codec, GByteArray* buffer, FlValue* value, GError** error) {
-  uint8_t type = compression_gun_ios_video_compressor_engine_type_id;
-  g_byte_array_append(buffer, &type, sizeof(uint8_t));
-  return fl_standard_message_codec_write_value(codec, buffer, value, error);
-}
+const int compression_gun_compression_config_type_id = 129;
+const int compression_gun_video_compression_config_type_id = 130;
+const int compression_gun_video_compression_result_type_id = 131;
 
 static gboolean compression_gun_message_codec_write_compression_gun_compression_config(FlStandardMessageCodec* codec, GByteArray* buffer, CompressionGunCompressionConfig* value, GError** error) {
   uint8_t type = compression_gun_compression_config_type_id;
@@ -816,8 +757,6 @@ static gboolean compression_gun_message_codec_write_compression_gun_video_compre
 static gboolean compression_gun_message_codec_write_value(FlStandardMessageCodec* codec, GByteArray* buffer, FlValue* value, GError** error) {
   if (fl_value_get_type(value) == FL_VALUE_TYPE_CUSTOM) {
     switch (fl_value_get_custom_type(value)) {
-      case compression_gun_ios_video_compressor_engine_type_id:
-        return compression_gun_message_codec_write_compression_gun_ios_video_compressor_engine(codec, buffer, reinterpret_cast<FlValue*>(const_cast<gpointer>(fl_value_get_custom_value(value))), error);
       case compression_gun_compression_config_type_id:
         return compression_gun_message_codec_write_compression_gun_compression_config(codec, buffer, COMPRESSION_GUN_COMPRESSION_CONFIG(fl_value_get_custom_value_object(value)), error);
       case compression_gun_video_compression_config_type_id:
@@ -828,10 +767,6 @@ static gboolean compression_gun_message_codec_write_value(FlStandardMessageCodec
   }
 
   return FL_STANDARD_MESSAGE_CODEC_CLASS(compression_gun_message_codec_parent_class)->write_value(codec, buffer, value, error);
-}
-
-static FlValue* compression_gun_message_codec_read_compression_gun_ios_video_compressor_engine(FlStandardMessageCodec* codec, GBytes* buffer, size_t* offset, GError** error) {
-  return fl_value_new_custom(compression_gun_ios_video_compressor_engine_type_id, fl_standard_message_codec_read_value(codec, buffer, offset, error), (GDestroyNotify)fl_value_unref);
 }
 
 static FlValue* compression_gun_message_codec_read_compression_gun_compression_config(FlStandardMessageCodec* codec, GBytes* buffer, size_t* offset, GError** error) {
@@ -881,8 +816,6 @@ static FlValue* compression_gun_message_codec_read_compression_gun_video_compres
 
 static FlValue* compression_gun_message_codec_read_value_of_type(FlStandardMessageCodec* codec, GBytes* buffer, size_t* offset, int type, GError** error) {
   switch (type) {
-    case compression_gun_ios_video_compressor_engine_type_id:
-      return compression_gun_message_codec_read_compression_gun_ios_video_compressor_engine(codec, buffer, offset, error);
     case compression_gun_compression_config_type_id:
       return compression_gun_message_codec_read_compression_gun_compression_config(codec, buffer, offset, error);
     case compression_gun_video_compression_config_type_id:

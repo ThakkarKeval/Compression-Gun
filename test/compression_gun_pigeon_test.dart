@@ -38,17 +38,13 @@ void main() {
     };
 
     final result = await plugin.compressVideo(
-      VideoCompressionConfig(
-        path: '/tmp/input.mp4',
-        engine: IosVideoCompressorEngine.ffmpegX264,
-      ),
+      VideoCompressionConfig(path: '/tmp/input.mp4'),
       onProgress: progressValues.add,
     );
 
     expect(result.outputPath, '/tmp/output.mp4');
-    expect(result.encoder, 'x264');
+    expect(result.encoder, 'AVFoundation: SDR → track output');
     expect(api.receivedVideoConfig?.path, '/tmp/input.mp4');
-    expect(api.receivedVideoConfig?.engine, IosVideoCompressorEngine.ffmpegX264);
     expect(api.receivedVideoConfig?.taskId, isNotNull);
     expect(progressValues, [42.0]);
   });
@@ -82,8 +78,7 @@ class _FakeCompressionGunPluginApi implements CompressionGunPluginApi {
     }
     return VideoCompressionResult(
       outputPath: config.outputPath ?? '/tmp/output.mp4',
-      encoder: 'x264',
-      bitrate: 2000000,
+      encoder: 'AVFoundation: SDR → track output',
       durationSeconds: 0.5,
       usedOriginal: false,
     );

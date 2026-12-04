@@ -58,12 +58,6 @@ template<class T> class ErrorOr {
 };
 
 
-enum class IosVideoCompressorEngine {
-  kAvFoundationFast = 0,
-  kFfmpegVideoToolbox = 1,
-  kFfmpegX264 = 2
-};
-
 
 // Generated class from Pigeon that represents data sent in messages.
 class CompressionConfig {
@@ -117,15 +111,12 @@ class CompressionConfig {
 class VideoCompressionConfig {
  public:
   // Constructs an object setting all non-nullable fields.
-  explicit VideoCompressionConfig(
-    const std::string& path,
-    const IosVideoCompressorEngine& engine);
+  explicit VideoCompressionConfig(const std::string& path);
 
   // Constructs an object setting all fields.
   explicit VideoCompressionConfig(
     const std::string& path,
     const std::string* output_path,
-    const IosVideoCompressorEngine& engine,
     const std::string* task_id);
 
   const std::string& path() const;
@@ -134,9 +125,6 @@ class VideoCompressionConfig {
   const std::string* output_path() const;
   void set_output_path(const std::string_view* value_arg);
   void set_output_path(std::string_view value_arg);
-
-  const IosVideoCompressorEngine& engine() const;
-  void set_engine(const IosVideoCompressorEngine& value_arg);
 
   const std::string* task_id() const;
   void set_task_id(const std::string_view* value_arg);
@@ -156,7 +144,6 @@ class VideoCompressionConfig {
   friend class PigeonInternalCodecSerializer;
   std::string path_;
   std::optional<std::string> output_path_;
-  IosVideoCompressorEngine engine_;
   std::optional<std::string> task_id_;
 };
 
@@ -164,18 +151,10 @@ class VideoCompressionConfig {
 // Generated class from Pigeon that represents data sent in messages.
 class VideoCompressionResult {
  public:
-  // Constructs an object setting all non-nullable fields.
-  explicit VideoCompressionResult(
-    const std::string& output_path,
-    const std::string& encoder,
-    double duration_seconds,
-    bool used_original);
-
   // Constructs an object setting all fields.
   explicit VideoCompressionResult(
     const std::string& output_path,
     const std::string& encoder,
-    const int64_t* bitrate,
     double duration_seconds,
     bool used_original);
 
@@ -184,10 +163,6 @@ class VideoCompressionResult {
 
   const std::string& encoder() const;
   void set_encoder(std::string_view value_arg);
-
-  const int64_t* bitrate() const;
-  void set_bitrate(const int64_t* value_arg);
-  void set_bitrate(int64_t value_arg);
 
   double duration_seconds() const;
   void set_duration_seconds(double value_arg);
@@ -209,7 +184,6 @@ class VideoCompressionResult {
   friend class PigeonInternalCodecSerializer;
   std::string output_path_;
   std::string encoder_;
-  std::optional<int64_t> bitrate_;
   double duration_seconds_;
   bool used_original_;
 };

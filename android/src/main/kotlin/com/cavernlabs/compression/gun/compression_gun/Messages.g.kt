@@ -201,20 +201,6 @@ class FlutterError (
   val details: Any? = null
 ) : RuntimeException()
 
-enum class IosVideoCompressorEngine(val raw: Int) {
-  AV_FOUNDATION_FAST(0),
-  FFMPEG_VIDEO_TOOLBOX(1),
-  FFMPEG_X264(2);
-
-  companion object {
-    private val pigeonValues = values()
-
-    fun ofRaw(raw: Int): IosVideoCompressorEngine? {
-      return pigeonValues.getOrNull(raw)
-    }
-  }
-}
-
 /** Generated class from Pigeon that represents data sent in messages. */
 data class CompressionConfig (
   val path: String,
@@ -268,7 +254,6 @@ data class CompressionConfig (
 data class VideoCompressionConfig (
   val path: String,
   val outputPath: String? = null,
-  val engine: IosVideoCompressorEngine,
   val taskId: String? = null
 )
  {
@@ -276,16 +261,14 @@ data class VideoCompressionConfig (
     fun fromList(pigeonVar_list: List<Any?>): VideoCompressionConfig {
       val path = pigeonVar_list[0] as String
       val outputPath = pigeonVar_list[1] as String?
-      val engine = pigeonVar_list[2] as IosVideoCompressorEngine
-      val taskId = pigeonVar_list[3] as String?
-      return VideoCompressionConfig(path, outputPath, engine, taskId)
+      val taskId = pigeonVar_list[2] as String?
+      return VideoCompressionConfig(path, outputPath, taskId)
     }
   }
   fun toList(): List<Any?> {
     return listOf(
       path,
       outputPath,
-      engine,
       taskId,
     )
   }
@@ -297,19 +280,18 @@ data class VideoCompressionConfig (
       return true
     }
     val other = other as VideoCompressionConfig
-    return MessagesPigeonUtils.deepEquals(this.path, other.path) && MessagesPigeonUtils.deepEquals(this.outputPath, other.outputPath) && MessagesPigeonUtils.deepEquals(this.engine, other.engine) && MessagesPigeonUtils.deepEquals(this.taskId, other.taskId)
+    return MessagesPigeonUtils.deepEquals(this.path, other.path) && MessagesPigeonUtils.deepEquals(this.outputPath, other.outputPath) && MessagesPigeonUtils.deepEquals(this.taskId, other.taskId)
   }
 
   override fun hashCode(): Int {
     var result = javaClass.hashCode()
     result = 31 * result + MessagesPigeonUtils.deepHash(this.path)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.outputPath)
-    result = 31 * result + MessagesPigeonUtils.deepHash(this.engine)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.taskId)
     return result
   }
   override fun toString(): String {
-    return "VideoCompressionConfig(path=$path, outputPath=$outputPath, engine=$engine, taskId=$taskId)"
+    return "VideoCompressionConfig(path=$path, outputPath=$outputPath, taskId=$taskId)"
   }
 }
 
@@ -317,7 +299,6 @@ data class VideoCompressionConfig (
 data class VideoCompressionResult (
   val outputPath: String,
   val encoder: String,
-  val bitrate: Long? = null,
   val durationSeconds: Double,
   val usedOriginal: Boolean
 )
@@ -326,17 +307,15 @@ data class VideoCompressionResult (
     fun fromList(pigeonVar_list: List<Any?>): VideoCompressionResult {
       val outputPath = pigeonVar_list[0] as String
       val encoder = pigeonVar_list[1] as String
-      val bitrate = pigeonVar_list[2] as Long?
-      val durationSeconds = pigeonVar_list[3] as Double
-      val usedOriginal = pigeonVar_list[4] as Boolean
-      return VideoCompressionResult(outputPath, encoder, bitrate, durationSeconds, usedOriginal)
+      val durationSeconds = pigeonVar_list[2] as Double
+      val usedOriginal = pigeonVar_list[3] as Boolean
+      return VideoCompressionResult(outputPath, encoder, durationSeconds, usedOriginal)
     }
   }
   fun toList(): List<Any?> {
     return listOf(
       outputPath,
       encoder,
-      bitrate,
       durationSeconds,
       usedOriginal,
     )
@@ -349,41 +328,35 @@ data class VideoCompressionResult (
       return true
     }
     val other = other as VideoCompressionResult
-    return MessagesPigeonUtils.deepEquals(this.outputPath, other.outputPath) && MessagesPigeonUtils.deepEquals(this.encoder, other.encoder) && MessagesPigeonUtils.deepEquals(this.bitrate, other.bitrate) && MessagesPigeonUtils.deepEquals(this.durationSeconds, other.durationSeconds) && MessagesPigeonUtils.deepEquals(this.usedOriginal, other.usedOriginal)
+    return MessagesPigeonUtils.deepEquals(this.outputPath, other.outputPath) && MessagesPigeonUtils.deepEquals(this.encoder, other.encoder) && MessagesPigeonUtils.deepEquals(this.durationSeconds, other.durationSeconds) && MessagesPigeonUtils.deepEquals(this.usedOriginal, other.usedOriginal)
   }
 
   override fun hashCode(): Int {
     var result = javaClass.hashCode()
     result = 31 * result + MessagesPigeonUtils.deepHash(this.outputPath)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.encoder)
-    result = 31 * result + MessagesPigeonUtils.deepHash(this.bitrate)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.durationSeconds)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.usedOriginal)
     return result
   }
   override fun toString(): String {
-    return "VideoCompressionResult(outputPath=$outputPath, encoder=$encoder, bitrate=$bitrate, durationSeconds=$durationSeconds, usedOriginal=$usedOriginal)"
+    return "VideoCompressionResult(outputPath=$outputPath, encoder=$encoder, durationSeconds=$durationSeconds, usedOriginal=$usedOriginal)"
   }
 }
 private open class MessagesPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
       129.toByte() -> {
-        (readValue(buffer) as Long?)?.let {
-          IosVideoCompressorEngine.ofRaw(it.toInt())
-        }
-      }
-      130.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           CompressionConfig.fromList(it)
         }
       }
-      131.toByte() -> {
+      130.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           VideoCompressionConfig.fromList(it)
         }
       }
-      132.toByte() -> {
+      131.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           VideoCompressionResult.fromList(it)
         }
@@ -393,20 +366,16 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
   }
   override fun writeValue(stream: ByteArrayOutputStream, value: Any?)   {
     when (value) {
-      is IosVideoCompressorEngine -> {
-        stream.write(129)
-        writeValue(stream, value.raw.toLong())
-      }
       is CompressionConfig -> {
-        stream.write(130)
+        stream.write(129)
         writeValue(stream, value.toList())
       }
       is VideoCompressionConfig -> {
-        stream.write(131)
+        stream.write(130)
         writeValue(stream, value.toList())
       }
       is VideoCompressionResult -> {
-        stream.write(132)
+        stream.write(131)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)

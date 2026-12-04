@@ -4,7 +4,6 @@ import 'package:compression_gun/src/messages.g.dart';
 export 'src/messages.g.dart'
     show
         CompressionConfig,
-        IosVideoCompressorEngine,
         VideoCompressionConfig,
         VideoCompressionResult;
 
@@ -43,11 +42,8 @@ class CompressionGun {
     return CompressionGunPlatform.instance.compressImage(config);
   }
 
-  /// Compresses the video described by [config] and returns compression details.
-  ///
-  /// On iOS, [config.engine] selects between [IosVideoCompressorEngine.avFoundationFast],
-  /// [IosVideoCompressorEngine.ffmpegVideoToolbox], and
-  /// [IosVideoCompressorEngine.ffmpegX264].
+  /// Compresses the video described by [config] on iOS using AVFoundation and
+  /// VideoToolbox hardware H.264 encoding, and returns compression details.
   ///
   /// Throws an [ArgumentError] if [config.path] is empty or [config.outputPath]
   /// is provided as an empty string.

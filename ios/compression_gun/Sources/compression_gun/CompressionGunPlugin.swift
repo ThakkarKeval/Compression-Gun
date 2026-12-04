@@ -80,7 +80,6 @@ public class CompressionGunPlugin: NSObject, FlutterPlugin, CompressionGunPlugin
     }
 
     let inputURL = URL(fileURLWithPath: resolvedInputPath)
-    let engine = config.engine
     let taskId = config.taskId?.trimmingCharacters(in: .whitespacesAndNewlines)
     let flutterApi = self.flutterApi
 
@@ -97,11 +96,16 @@ public class CompressionGunPlugin: NSObject, FlutterPlugin, CompressionGunPlugin
     }
 
     let task = Task.detached(priority: .userInitiated) {
-      try await Self.runVideoCompression(
-        engine: engine,
+      let result = try await AVFoundationFastCompressor.shared.compressVideo(
         inputURL: inputURL,
         outputURL: outputURL,
         onProgress: progressHandler
+      )
+      return VideoCompressionResult(
+        outputPath: result.outputURL.path,
+        encoder: result.encoder,
+        durationSeconds: result.duration,
+        usedOriginal: result.usedOriginal
       )
     }
 
@@ -126,7 +130,11 @@ public class CompressionGunPlugin: NSObject, FlutterPlugin, CompressionGunPlugin
     } catch let pigeonError as PigeonError {
       throw pigeonError
     } catch {
-      throw Self.mapVideoError(error)
+      throw PigeonError(
+        code: "VIDEO_COMPRESSION_ERROR",
+        message: error.localizedDescription,
+        details: nil
+      )
     }
   }
 
@@ -140,92 +148,6 @@ public class CompressionGunPlugin: NSObject, FlutterPlugin, CompressionGunPlugin
       )
     }
     taskRegistry.cancel(trimmed)
-  }
-
-  private static func runVideoCompression(
-    engine: IosVideoCompressorEngine,
-    inputURL: URL,
-    outputURL: URL,
-    onProgress: (@Sendable (Float) -> Void)?
-  ) async throws -> VideoCompressionResult {
-    switch engine {
-    case .avFoundationFast:
-      let result = try await AVFoundationFastCompressor.shared.compressVideo(
-        inputURL: inputURL,
-        outputURL: outputURL,
-        onProgress: onProgress
-      )
-      return VideoCompressionResult(
-        outputPath: result.outputURL.path,
-        encoder: result.encoder,
-        bitrate: nil,
-        durationSeconds: result.duration,
-        usedOriginal: result.usedOriginal
-      )
-
-    case .ffmpegVideoToolbox:
-      let result = try await VideoCompressor.shared.compressVideo(
-        inputURL: inputURL,
-        outputURL: outputURL,
-        onProgress: onProgress
-      )
-      return VideoCompressionResult(
-        outputPath: result.outputURL.path,
-        encoder: result.encoder,
-        bitrate: Int64(result.bitrate),
-        durationSeconds: result.duration,
-        usedOriginal: result.usedOriginal
-      )
-
-    case .ffmpegX264:
-      let result = try await VideoCompressorX264.shared.compressVideo(
-        inputURL: inputURL,
-        outputURL: outputURL,
-        onProgress: onProgress
-      )
-      return VideoCompressionResult(
-        outputPath: result.outputURL.path,
-        encoder: result.encoder,
-        bitrate: Int64(result.bitrateCap),
-        durationSeconds: result.duration,
-        usedOriginal: result.usedOriginal
-      )
-    }
-  }
-
-  private static func mapVideoError(_ error: Error) -> PigeonError {
-    if let vcError = error as? VideoCompressor.CompressionError {
-      if case .ffmpegKitUnavailable = vcError {
-        return PigeonError(
-          code: "FFMPEG_KIT_UNAVAILABLE",
-          message: vcError.localizedDescription,
-          details: nil
-        )
-      }
-    }
-    if let x264Error = error as? VideoCompressorX264.CompressionError {
-      switch x264Error {
-      case .ffmpegKitUnavailable:
-        return PigeonError(
-          code: "FFMPEG_KIT_UNAVAILABLE",
-          message: x264Error.localizedDescription,
-          details: nil
-        )
-      case .x264Unavailable:
-        return PigeonError(
-          code: "X264_UNAVAILABLE",
-          message: x264Error.localizedDescription,
-          details: nil
-        )
-      default:
-        break
-      }
-    }
-    return PigeonError(
-      code: "VIDEO_COMPRESSION_ERROR",
-      message: error.localizedDescription,
-      details: nil
-    )
   }
 
   private static func compressImageSync(

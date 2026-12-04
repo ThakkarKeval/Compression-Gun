@@ -107,12 +107,6 @@ int _deepHash(Object? value) {
 }
 
 
-enum IosVideoCompressorEngine {
-  avFoundationFast,
-  ffmpegVideoToolbox,
-  ffmpegX264;
-}
-
 class CompressionConfig {
   CompressionConfig({
     required this.path,
@@ -177,7 +171,6 @@ class VideoCompressionConfig {
   VideoCompressionConfig({
     required this.path,
     this.outputPath,
-    required this.engine,
     this.taskId,
   });
 
@@ -185,15 +178,12 @@ class VideoCompressionConfig {
 
   String? outputPath;
 
-  IosVideoCompressorEngine engine;
-
   String? taskId;
 
   List<Object?> _toList() {
     return <Object?>[
       path,
       outputPath,
-      engine,
       taskId,
     ];
   }
@@ -206,8 +196,7 @@ class VideoCompressionConfig {
     return VideoCompressionConfig(
       path: result[0]! as String,
       outputPath: result[1] as String?,
-      engine: result[2]! as IosVideoCompressorEngine,
-      taskId: result[3] as String?,
+      taskId: result[2] as String?,
     );
   }
 
@@ -220,7 +209,7 @@ class VideoCompressionConfig {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(path, other.path) && _deepEquals(outputPath, other.outputPath) && _deepEquals(engine, other.engine) && _deepEquals(taskId, other.taskId);
+    return _deepEquals(path, other.path) && _deepEquals(outputPath, other.outputPath) && _deepEquals(taskId, other.taskId);
   }
 
   @override
@@ -229,7 +218,7 @@ class VideoCompressionConfig {
 
   @override
   String toString() {
-    return 'VideoCompressionConfig(path: $path, outputPath: $outputPath, engine: $engine, taskId: $taskId)';
+    return 'VideoCompressionConfig(path: $path, outputPath: $outputPath, taskId: $taskId)';
   }
 }
 
@@ -237,7 +226,6 @@ class VideoCompressionResult {
   VideoCompressionResult({
     required this.outputPath,
     required this.encoder,
-    this.bitrate,
     required this.durationSeconds,
     required this.usedOriginal,
   });
@@ -245,8 +233,6 @@ class VideoCompressionResult {
   String outputPath;
 
   String encoder;
-
-  int? bitrate;
 
   double durationSeconds;
 
@@ -256,7 +242,6 @@ class VideoCompressionResult {
     return <Object?>[
       outputPath,
       encoder,
-      bitrate,
       durationSeconds,
       usedOriginal,
     ];
@@ -270,9 +255,8 @@ class VideoCompressionResult {
     return VideoCompressionResult(
       outputPath: result[0]! as String,
       encoder: result[1]! as String,
-      bitrate: result[2] as int?,
-      durationSeconds: result[3]! as double,
-      usedOriginal: result[4]! as bool,
+      durationSeconds: result[2]! as double,
+      usedOriginal: result[3]! as bool,
     );
   }
 
@@ -285,7 +269,7 @@ class VideoCompressionResult {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(outputPath, other.outputPath) && _deepEquals(encoder, other.encoder) && _deepEquals(bitrate, other.bitrate) && _deepEquals(durationSeconds, other.durationSeconds) && _deepEquals(usedOriginal, other.usedOriginal);
+    return _deepEquals(outputPath, other.outputPath) && _deepEquals(encoder, other.encoder) && _deepEquals(durationSeconds, other.durationSeconds) && _deepEquals(usedOriginal, other.usedOriginal);
   }
 
   @override
@@ -294,7 +278,7 @@ class VideoCompressionResult {
 
   @override
   String toString() {
-    return 'VideoCompressionResult(outputPath: $outputPath, encoder: $encoder, bitrate: $bitrate, durationSeconds: $durationSeconds, usedOriginal: $usedOriginal)';
+    return 'VideoCompressionResult(outputPath: $outputPath, encoder: $encoder, durationSeconds: $durationSeconds, usedOriginal: $usedOriginal)';
   }
 }
 
@@ -306,17 +290,14 @@ class _PigeonCodec extends StandardMessageCodec {
     if (value is int) {
       buffer.putUint8(4);
       buffer.putInt64(value);
-    }    else if (value is IosVideoCompressorEngine) {
-      buffer.putUint8(129);
-      writeValue(buffer, value.index);
     }    else if (value is CompressionConfig) {
-      buffer.putUint8(130);
+      buffer.putUint8(129);
       writeValue(buffer, value.encode());
     }    else if (value is VideoCompressionConfig) {
-      buffer.putUint8(131);
+      buffer.putUint8(130);
       writeValue(buffer, value.encode());
     }    else if (value is VideoCompressionResult) {
-      buffer.putUint8(132);
+      buffer.putUint8(131);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -327,13 +308,10 @@ class _PigeonCodec extends StandardMessageCodec {
   Object? readValueOfType(int type, ReadBuffer buffer) {
     switch (type) {
       case 129:
-        final value = readValue(buffer) as int?;
-        return value == null ? null : IosVideoCompressorEngine.values[value];
-      case 130:
         return CompressionConfig.decode(readValue(buffer)!);
-      case 131:
+      case 130:
         return VideoCompressionConfig.decode(readValue(buffer)!);
-      case 132:
+      case 131:
         return VideoCompressionResult.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);

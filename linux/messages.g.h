@@ -9,19 +9,6 @@
 G_BEGIN_DECLS
 
 /**
- * CompressionGunIosVideoCompressorEngine:
- * COMPRESSION_GUN_IOS_VIDEO_COMPRESSOR_ENGINE_AV_FOUNDATION_FAST:
- * COMPRESSION_GUN_IOS_VIDEO_COMPRESSOR_ENGINE_FFMPEG_VIDEO_TOOLBOX:
- * COMPRESSION_GUN_IOS_VIDEO_COMPRESSOR_ENGINE_FFMPEG_X264:
- *
- */
-typedef enum {
-  COMPRESSION_GUN_IOS_VIDEO_COMPRESSOR_ENGINE_AV_FOUNDATION_FAST = 0,
-  COMPRESSION_GUN_IOS_VIDEO_COMPRESSOR_ENGINE_FFMPEG_VIDEO_TOOLBOX = 1,
-  COMPRESSION_GUN_IOS_VIDEO_COMPRESSOR_ENGINE_FFMPEG_X264 = 2
-} CompressionGunIosVideoCompressorEngine;
-
-/**
  * CompressionGunCompressionConfig:
  *
  */
@@ -123,14 +110,13 @@ G_DECLARE_FINAL_TYPE(CompressionGunVideoCompressionConfig, compression_gun_video
  * compression_gun_video_compression_config_new:
  * path: field in this object.
  * output_path: field in this object.
- * engine: field in this object.
  * task_id: field in this object.
  *
  * Creates a new #VideoCompressionConfig object.
  *
  * Returns: a new #CompressionGunVideoCompressionConfig
  */
-CompressionGunVideoCompressionConfig* compression_gun_video_compression_config_new(const gchar* path, const gchar* output_path, CompressionGunIosVideoCompressorEngine engine, const gchar* task_id);
+CompressionGunVideoCompressionConfig* compression_gun_video_compression_config_new(const gchar* path, const gchar* output_path, const gchar* task_id);
 
 /**
  * compression_gun_video_compression_config_get_path
@@ -151,16 +137,6 @@ const gchar* compression_gun_video_compression_config_get_path(CompressionGunVid
  * Returns: the field value.
  */
 const gchar* compression_gun_video_compression_config_get_output_path(CompressionGunVideoCompressionConfig* object);
-
-/**
- * compression_gun_video_compression_config_get_engine
- * @object: a #CompressionGunVideoCompressionConfig.
- *
- * Gets the value of the engine field of @object.
- *
- * Returns: the field value.
- */
-CompressionGunIosVideoCompressorEngine compression_gun_video_compression_config_get_engine(CompressionGunVideoCompressionConfig* object);
 
 /**
  * compression_gun_video_compression_config_get_task_id
@@ -214,7 +190,6 @@ G_DECLARE_FINAL_TYPE(CompressionGunVideoCompressionResult, compression_gun_video
  * compression_gun_video_compression_result_new:
  * output_path: field in this object.
  * encoder: field in this object.
- * bitrate: field in this object.
  * duration_seconds: field in this object.
  * used_original: field in this object.
  *
@@ -222,7 +197,7 @@ G_DECLARE_FINAL_TYPE(CompressionGunVideoCompressionResult, compression_gun_video
  *
  * Returns: a new #CompressionGunVideoCompressionResult
  */
-CompressionGunVideoCompressionResult* compression_gun_video_compression_result_new(const gchar* output_path, const gchar* encoder, int64_t* bitrate, double duration_seconds, gboolean used_original);
+CompressionGunVideoCompressionResult* compression_gun_video_compression_result_new(const gchar* output_path, const gchar* encoder, double duration_seconds, gboolean used_original);
 
 /**
  * compression_gun_video_compression_result_get_output_path
@@ -243,16 +218,6 @@ const gchar* compression_gun_video_compression_result_get_output_path(Compressio
  * Returns: the field value.
  */
 const gchar* compression_gun_video_compression_result_get_encoder(CompressionGunVideoCompressionResult* object);
-
-/**
- * compression_gun_video_compression_result_get_bitrate
- * @object: a #CompressionGunVideoCompressionResult.
- *
- * Gets the value of the bitrate field of @object.
- *
- * Returns: the field value.
- */
-int64_t* compression_gun_video_compression_result_get_bitrate(CompressionGunVideoCompressionResult* object);
 
 /**
  * compression_gun_video_compression_result_get_duration_seconds
@@ -314,7 +279,6 @@ G_DECLARE_FINAL_TYPE(CompressionGunMessageCodec, compression_gun_message_codec, 
  * They are used in the codec to encode and decode custom types.
  * They may be used in custom object creation functions to identify the type.
  */
-extern const int compression_gun_ios_video_compressor_engine_type_id;
 extern const int compression_gun_compression_config_type_id;
 extern const int compression_gun_video_compression_config_type_id;
 extern const int compression_gun_video_compression_result_type_id;

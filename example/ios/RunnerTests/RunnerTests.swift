@@ -65,7 +65,6 @@ struct RunnerTests {
         config: VideoCompressionConfig(
           path: "/tmp/definitely_missing_\(UUID().uuidString).mp4",
           outputPath: nil,
-          engine: .avFoundationFast,
           taskId: nil
         )
       )
@@ -86,7 +85,6 @@ struct RunnerTests {
       config: VideoCompressionConfig(
         path: inputURL.path,
         outputPath: nil,
-        engine: .avFoundationFast,
         taskId: nil
       )
     )

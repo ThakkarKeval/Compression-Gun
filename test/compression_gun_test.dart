@@ -29,8 +29,7 @@ class MockCompressionGunPlatform
     onProgress?.call(100);
     return VideoCompressionResult(
       outputPath: config.outputPath ?? '/tmp/compressed_${config.path}',
-      encoder: config.engine.name,
-      bitrate: 1800000,
+      encoder: 'AVFoundation: SDR → track output',
       durationSeconds: 1.2,
       usedOriginal: false,
     );
@@ -101,7 +100,7 @@ void main() {
     );
   });
 
-  test('compressVideo delegates to platform with engine and progress', () async {
+  test('compressVideo delegates to platform with progress', () async {
     final compressionGun = CompressionGun();
     final fakePlatform = MockCompressionGunPlatform();
     CompressionGunPlatform.instance = fakePlatform;
@@ -111,14 +110,13 @@ void main() {
       VideoCompressionConfig(
         path: 'sample.mp4',
         outputPath: '/tmp/out.mp4',
-        engine: IosVideoCompressorEngine.ffmpegVideoToolbox,
       ),
       onProgress: progressEvents.add,
     );
 
     expect(result.outputPath, '/tmp/out.mp4');
-    expect(result.encoder, 'ffmpegVideoToolbox');
-    expect(fakePlatform.lastVideoConfig?.engine, IosVideoCompressorEngine.ffmpegVideoToolbox);
+    expect(result.encoder, 'AVFoundation: SDR → track output');
+    expect(fakePlatform.lastVideoConfig?.path, 'sample.mp4');
     expect(progressEvents, [50.0, 100.0]);
   });
 
@@ -126,21 +124,12 @@ void main() {
     final compressionGun = CompressionGun();
 
     expect(
-      () => compressionGun.compressVideo(
-        VideoCompressionConfig(
-          path: ' ',
-          engine: IosVideoCompressorEngine.avFoundationFast,
-        ),
-      ),
+      () => compressionGun.compressVideo(VideoCompressionConfig(path: ' ')),
       throwsArgumentError,
     );
     expect(
       () => compressionGun.compressVideo(
-        VideoCompressionConfig(
-          path: 'video.mp4',
-          outputPath: '  ',
-          engine: IosVideoCompressorEngine.avFoundationFast,
-        ),
+        VideoCompressionConfig(path: 'video.mp4', outputPath: '  '),
       ),
       throwsArgumentError,
     );

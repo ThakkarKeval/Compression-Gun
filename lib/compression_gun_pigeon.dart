@@ -42,7 +42,6 @@ class PigeonCompressionGun extends CompressionGunPlatform {
         : VideoCompressionConfig(
             path: config.path,
             outputPath: config.outputPath,
-            engine: config.engine,
             taskId: effectiveTaskId,
           );
 

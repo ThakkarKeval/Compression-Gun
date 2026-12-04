@@ -455,20 +455,15 @@ size_t PigeonInternalDeepHash(const CompressionConfig& v) {
 
 // VideoCompressionConfig
 
-VideoCompressionConfig::VideoCompressionConfig(
-  const std::string& path,
-  const IosVideoCompressorEngine& engine)
- : path_(path),
-    engine_(engine) {}
+VideoCompressionConfig::VideoCompressionConfig(const std::string& path)
+ : path_(path) {}
 
 VideoCompressionConfig::VideoCompressionConfig(
   const std::string& path,
   const std::string* output_path,
-  const IosVideoCompressorEngine& engine,
   const std::string* task_id)
  : path_(path),
     output_path_(output_path ? std::optional<std::string>(*output_path) : std::nullopt),
-    engine_(engine),
     task_id_(task_id ? std::optional<std::string>(*task_id) : std::nullopt) {}
 
 const std::string& VideoCompressionConfig::path() const {
@@ -493,15 +488,6 @@ void VideoCompressionConfig::set_output_path(std::string_view value_arg) {
 }
 
 
-const IosVideoCompressorEngine& VideoCompressionConfig::engine() const {
-  return engine_;
-}
-
-void VideoCompressionConfig::set_engine(const IosVideoCompressorEngine& value_arg) {
-  engine_ = value_arg;
-}
-
-
 const std::string* VideoCompressionConfig::task_id() const {
   return task_id_ ? &(*task_id_) : nullptr;
 }
@@ -517,23 +503,21 @@ void VideoCompressionConfig::set_task_id(std::string_view value_arg) {
 
 EncodableList VideoCompressionConfig::ToEncodableList() const {
   EncodableList list;
-  list.reserve(4);
+  list.reserve(3);
   list.push_back(EncodableValue(path_));
   list.push_back(output_path_ ? EncodableValue(*output_path_) : EncodableValue());
-  list.push_back(CustomEncodableValue(engine_));
   list.push_back(task_id_ ? EncodableValue(*task_id_) : EncodableValue());
   return list;
 }
 
 VideoCompressionConfig VideoCompressionConfig::FromEncodableList(const EncodableList& list) {
   VideoCompressionConfig decoded(
-    std::get<std::string>(list[0]),
-    std::any_cast<const IosVideoCompressorEngine&>(std::get<CustomEncodableValue>(list[2])));
+    std::get<std::string>(list[0]));
   auto& encodable_output_path = list[1];
   if (!encodable_output_path.IsNull()) {
     decoded.set_output_path(std::get<std::string>(encodable_output_path));
   }
-  auto& encodable_task_id = list[3];
+  auto& encodable_task_id = list[2];
   if (!encodable_task_id.IsNull()) {
     decoded.set_task_id(std::get<std::string>(encodable_task_id));
   }
@@ -541,7 +525,7 @@ VideoCompressionConfig VideoCompressionConfig::FromEncodableList(const Encodable
 }
 
 bool VideoCompressionConfig::operator==(const VideoCompressionConfig& other) const {
-  return PigeonInternalDeepEquals(path_, other.path_) && PigeonInternalDeepEquals(output_path_, other.output_path_) && PigeonInternalDeepEquals(engine_, other.engine_) && PigeonInternalDeepEquals(task_id_, other.task_id_);
+  return PigeonInternalDeepEquals(path_, other.path_) && PigeonInternalDeepEquals(output_path_, other.output_path_) && PigeonInternalDeepEquals(task_id_, other.task_id_);
 }
 
 bool VideoCompressionConfig::operator!=(const VideoCompressionConfig& other) const {
@@ -552,7 +536,6 @@ size_t VideoCompressionConfig::Hash() const {
   size_t result = 1;
   result = result * 31 + PigeonInternalDeepHash(path_);
   result = result * 31 + PigeonInternalDeepHash(output_path_);
-  result = result * 31 + PigeonInternalDeepHash(engine_);
   result = result * 31 + PigeonInternalDeepHash(task_id_);
   return result;
 }
@@ -570,8 +553,6 @@ std::ostream& operator<<(
   else {
     os << "null";
   }
-  os << ", engine: ";
-  os << PigeonInternalToString(obj.engine_);
   os << ", task_id: ";
   if (obj.task_id_) {
     os << PigeonInternalToString(*obj.task_id_);
@@ -599,18 +580,6 @@ VideoCompressionResult::VideoCompressionResult(
     duration_seconds_(duration_seconds),
     used_original_(used_original) {}
 
-VideoCompressionResult::VideoCompressionResult(
-  const std::string& output_path,
-  const std::string& encoder,
-  const int64_t* bitrate,
-  double duration_seconds,
-  bool used_original)
- : output_path_(output_path),
-    encoder_(encoder),
-    bitrate_(bitrate ? std::optional<int64_t>(*bitrate) : std::nullopt),
-    duration_seconds_(duration_seconds),
-    used_original_(used_original) {}
-
 const std::string& VideoCompressionResult::output_path() const {
   return output_path_;
 }
@@ -626,19 +595,6 @@ const std::string& VideoCompressionResult::encoder() const {
 
 void VideoCompressionResult::set_encoder(std::string_view value_arg) {
   encoder_ = value_arg;
-}
-
-
-const int64_t* VideoCompressionResult::bitrate() const {
-  return bitrate_ ? &(*bitrate_) : nullptr;
-}
-
-void VideoCompressionResult::set_bitrate(const int64_t* value_arg) {
-  bitrate_ = value_arg ? std::optional<int64_t>(*value_arg) : std::nullopt;
-}
-
-void VideoCompressionResult::set_bitrate(int64_t value_arg) {
-  bitrate_ = value_arg;
 }
 
 
@@ -662,10 +618,9 @@ void VideoCompressionResult::set_used_original(bool value_arg) {
 
 EncodableList VideoCompressionResult::ToEncodableList() const {
   EncodableList list;
-  list.reserve(5);
+  list.reserve(4);
   list.push_back(EncodableValue(output_path_));
   list.push_back(EncodableValue(encoder_));
-  list.push_back(bitrate_ ? EncodableValue(*bitrate_) : EncodableValue());
   list.push_back(EncodableValue(duration_seconds_));
   list.push_back(EncodableValue(used_original_));
   return list;
@@ -675,17 +630,13 @@ VideoCompressionResult VideoCompressionResult::FromEncodableList(const Encodable
   VideoCompressionResult decoded(
     std::get<std::string>(list[0]),
     std::get<std::string>(list[1]),
-    std::get<double>(list[3]),
-    std::get<bool>(list[4]));
-  auto& encodable_bitrate = list[2];
-  if (!encodable_bitrate.IsNull()) {
-    decoded.set_bitrate(std::get<int64_t>(encodable_bitrate));
-  }
+    std::get<double>(list[2]),
+    std::get<bool>(list[3]));
   return decoded;
 }
 
 bool VideoCompressionResult::operator==(const VideoCompressionResult& other) const {
-  return PigeonInternalDeepEquals(output_path_, other.output_path_) && PigeonInternalDeepEquals(encoder_, other.encoder_) && PigeonInternalDeepEquals(bitrate_, other.bitrate_) && PigeonInternalDeepEquals(duration_seconds_, other.duration_seconds_) && PigeonInternalDeepEquals(used_original_, other.used_original_);
+  return PigeonInternalDeepEquals(output_path_, other.output_path_) && PigeonInternalDeepEquals(encoder_, other.encoder_) && PigeonInternalDeepEquals(duration_seconds_, other.duration_seconds_) && PigeonInternalDeepEquals(used_original_, other.used_original_);
 }
 
 bool VideoCompressionResult::operator!=(const VideoCompressionResult& other) const {
@@ -696,7 +647,6 @@ size_t VideoCompressionResult::Hash() const {
   size_t result = 1;
   result = result * 31 + PigeonInternalDeepHash(output_path_);
   result = result * 31 + PigeonInternalDeepHash(encoder_);
-  result = result * 31 + PigeonInternalDeepHash(bitrate_);
   result = result * 31 + PigeonInternalDeepHash(duration_seconds_);
   result = result * 31 + PigeonInternalDeepHash(used_original_);
   return result;
@@ -710,13 +660,6 @@ std::ostream& operator<<(
   os << PigeonInternalToString(obj.output_path_);
   os << ", encoder: ";
   os << PigeonInternalToString(obj.encoder_);
-  os << ", bitrate: ";
-  if (obj.bitrate_) {
-    os << PigeonInternalToString(*obj.bitrate_);
-  }
-  else {
-    os << "null";
-  }
   os << ", duration_seconds: ";
   os << PigeonInternalToString(obj.duration_seconds_);
   os << ", used_original: ";
@@ -737,17 +680,12 @@ EncodableValue PigeonInternalCodecSerializer::ReadValueOfType(
   ::flutter::ByteStreamReader* stream) const {
   switch (type) {
     case 129: {
-        const auto& encodable_enum_arg = ReadValue(stream);
-        const int64_t enum_arg_value = encodable_enum_arg.IsNull() ? 0 : encodable_enum_arg.LongValue();
-        return encodable_enum_arg.IsNull() ? EncodableValue() : CustomEncodableValue(static_cast<IosVideoCompressorEngine>(enum_arg_value));
-      }
-    case 130: {
         return CustomEncodableValue(CompressionConfig::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
-    case 131: {
+    case 130: {
         return CustomEncodableValue(VideoCompressionConfig::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
-    case 132: {
+    case 131: {
         return CustomEncodableValue(VideoCompressionResult::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     default:
@@ -759,23 +697,18 @@ void PigeonInternalCodecSerializer::WriteValue(
   const EncodableValue& value,
   ::flutter::ByteStreamWriter* stream) const {
   if (const CustomEncodableValue* custom_value = std::get_if<CustomEncodableValue>(&value)) {
-    if (custom_value->type() == typeid(IosVideoCompressorEngine)) {
-      stream->WriteByte(129);
-      WriteValue(EncodableValue(static_cast<int>(std::any_cast<IosVideoCompressorEngine>(*custom_value))), stream);
-      return;
-    }
     if (custom_value->type() == typeid(CompressionConfig)) {
-      stream->WriteByte(130);
+      stream->WriteByte(129);
       WriteValue(EncodableValue(std::any_cast<CompressionConfig>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(VideoCompressionConfig)) {
-      stream->WriteByte(131);
+      stream->WriteByte(130);
       WriteValue(EncodableValue(std::any_cast<VideoCompressionConfig>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(VideoCompressionResult)) {
-      stream->WriteByte(132);
+      stream->WriteByte(131);
       WriteValue(EncodableValue(std::any_cast<VideoCompressionResult>(*custom_value).ToEncodableList()), stream);
       return;
     }

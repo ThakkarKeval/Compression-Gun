@@ -1,6 +1,6 @@
 # compression_gun
 
-A Flutter plugin for fast native image compression (Android, iOS, macOS) and iOS video compression powered by [Pigeon](https://pub.dev/packages/pigeon).
+A Flutter plugin for fast native image compression (Android, iOS, macOS) and iOS video compression (`AVFoundation` + `VideoToolbox`) powered by [Pigeon](https://pub.dev/packages/pigeon) with zero third-party native dependencies.
 
 ## Features
 
@@ -12,12 +12,11 @@ A Flutter plugin for fast native image compression (Android, iOS, macOS) and iOS
 - Memory-safe subsampled decoding (`inSampleSize` on Android, thumbnail decoding via `ImageIO` on Apple platforms).
 
 ### Video Compression (iOS)
-Three selectable iOS video compression engines via `IosVideoCompressorEngine`:
-- `IosVideoCompressorEngine.avFoundationFast`: Pure `AVFoundation` + `VideoToolbox` hardware H.264 pipeline with GPU HDR→SDR conversion, frame-rate capping (30 fps), non-reference frame skipping on 60 fps HDR, and zero third-party dependencies.
-- `IosVideoCompressorEngine.ffmpegVideoToolbox`: FFmpegKit + `h264_videotoolbox` hardware encoder with GPU `scale_vt` / CPU `zscale` HDR→SDR fallback and ordered fallback attempts.
-- `IosVideoCompressorEngine.ffmpegX264`: FFmpegKit + `libx264` software encoder (CRF 23/26, capped bitrate) requiring a GPL `ffmpeg-kit` build (`ffmpeg-kit-ios-min-gpl` or equivalent).
-
-Includes progress callbacks (`onProgress`), task cancellation (`cancelVideoCompression`), bypass for already small/target-bitrate videos, and automatic revert if the output grows larger than the source (non-HDR).
+- Pure `AVFoundation` + `VideoToolbox` hardware H.264 pipeline with zero third-party dependencies (`AVFoundationFastCompressor`).
+- Targets up to 720p (shorter side), 30 fps, and ~2.2 Mbps bitrate ceiling.
+- GPU HDR-to-SDR (BT.709) conversion, 60 fps non-reference frame skipping on HDR, and automatic fallback composition.
+- Bypasses already-small / target-bitrate videos and reverts to original if output grows larger (non-HDR).
+- Supports progress callbacks (`onProgress`) and cancellation (`cancelVideoCompression`).
 
 ## Platform Support
 
@@ -26,10 +25,6 @@ Includes progress callbacks (`onProgress`), task cancellation (`cancelVideoCompr
 | Android (API 24+) | ✅ | — |
 | iOS (15.0+) | ✅ | ✅ |
 | macOS (12.0+) | ✅ | — |
-
-## iOS `ffmpegkit` Dependency Note
-
-`ios/compression_gun.podspec` declares `s.dependency 'ffmpeg-kit-ios-min-gpl'` for the two FFmpeg-based engines. Because upstream `arthenica/ffmpeg-kit` prebuilt binaries were retired in 2025, CocoaPods users may need to point `ffmpeg-kit-ios-min-gpl` to a mirror or local `.podspec` in their app's `Podfile`. When `ffmpegkit` is not linked (for example in SwiftPM builds without an `ffmpegkit` package), `IosVideoCompressorEngine.avFoundationFast` continues to work normally, and selecting an FFmpeg engine throws `PlatformException(code: 'FFMPEG_KIT_UNAVAILABLE')`.
 
 ## Usage
 
@@ -65,10 +60,7 @@ Future<void> compressVideoExample(String inputPath) async {
   final compressionGun = CompressionGun();
 
   final result = await compressionGun.compressVideo(
-    VideoCompressionConfig(
-      path: inputPath,
-      engine: IosVideoCompressorEngine.avFoundationFast,
-    ),
+    VideoCompressionConfig(path: inputPath),
     onProgress: (progress) {
       print('Progress: ${progress.toStringAsFixed(0)}%');
     },
